@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CardNest — Credit Tips & Guides</title>
+<meta name="description" content="Learn how credit cards work, how to build your credit score, and how to get the most out of every card.">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f5f6fa;--surface:#fff;--navy:#0d1f3c;--navy2:#162d52;--blue:#1a4fb5;
+  --accent:#00c2a8;--gold:#f59e0b;
+  --text:#111827;--text2:#4b5563;--text3:#9ca3af;--border:#e5e7eb;
+  --radius:18px;--shadow:0 2px 16px rgba(13,31,60,0.08);
+  --green:#16a34a;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+.topbar{background:var(--navy);color:rgba(255,255,255,0.6);font-size:0.78rem;padding:8px 6%;display:flex;justify-content:space-between;}
+.topbar a{color:var(--accent);text-decoration:none;}
+header{background:var(--surface);border-bottom:1px solid var(--border);padding:0 6%;display:flex;align-items:center;justify-content:space-between;height:70px;position:sticky;top:0;z-index:200;box-shadow:0 1px 8px rgba(0,0,0,0.05);}
+.logo{font-family:'Playfair Display',serif;font-size:1.6rem;color:var(--navy);text-decoration:none;display:flex;align-items:center;gap:8px;font-weight:800;}
+.logo-dot{width:9px;height:9px;border-radius:50%;background:var(--accent);display:inline-block;}
+nav{display:flex;gap:4px;align-items:center;}
+nav a{color:var(--text2);text-decoration:none;font-size:0.86rem;font-weight:500;padding:7px 12px;border-radius:8px;transition:all 0.15s;white-space:nowrap;}
+nav a:hover,nav a.active{background:var(--bg);color:var(--navy);}
+nav a.active{font-weight:600;color:var(--blue);}
+.nav-btn{background:var(--navy) !important;color:#fff !important;padding:8px 18px !important;border-radius:9px !important;font-weight:600 !important;}
+.nav-btn:hover{background:var(--blue) !important;}
+
+/* Hero */
+.page-hero{background:linear-gradient(130deg,var(--navy) 0%,var(--navy2) 45%,#1e3a6e 100%);padding:52px 6% 60px;position:relative;overflow:hidden;}
+.page-hero::before{content:'';position:absolute;width:500px;height:500px;border-radius:50%;background:radial-gradient(circle,rgba(0,194,168,0.07) 0%,transparent 70%);right:-80px;top:-80px;pointer-events:none;}
+.hero-inner{max-width:680px;}
+.eyebrow{font-size:0.73rem;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;color:var(--accent);margin-bottom:14px;}
+.page-hero h1{font-family:'Playfair Display',serif;font-size:clamp(1.8rem,3.5vw,2.7rem);color:#fff;line-height:1.18;margin-bottom:14px;font-weight:800;}
+.page-hero h1 span{color:var(--accent);}
+.page-hero p{color:rgba(255,255,255,0.6);font-size:0.96rem;line-height:1.75;max-width:520px;}
+
+/* Content */
+.page{max-width:1100px;margin:0 auto;padding:52px 6%;}
+.tips-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:24px;margin-bottom:52px;}
+.tip-card{background:var(--surface);border-radius:var(--radius);padding:28px;box-shadow:var(--shadow);border:1px solid var(--border);border-top:4px solid var(--accent);}
+.tip-num{font-family:'Playfair Display',serif;font-size:2.2rem;color:rgba(0,194,168,0.2);font-weight:800;margin-bottom:12px;line-height:1;}
+.tip-title{font-family:'Playfair Display',serif;font-size:1.1rem;color:var(--navy);font-weight:700;margin-bottom:10px;}
+.tip-text{font-size:0.87rem;color:var(--text2);line-height:1.72;}
+
+/* Score explainer */
+.score-section{background:var(--navy);border-radius:var(--radius);padding:40px;margin-bottom:40px;color:#fff;}
+.score-section h2{font-family:'Playfair Display',serif;font-size:1.6rem;font-weight:800;margin-bottom:8px;}
+.score-section p{color:rgba(255,255,255,0.55);font-size:0.88rem;margin-bottom:28px;line-height:1.7;}
+.score-bars{display:flex;flex-direction:column;gap:14px;}
+.score-bar{display:flex;align-items:center;gap:16px;}
+.score-bar-label{font-size:0.82rem;font-weight:600;width:200px;color:rgba(255,255,255,0.75);}
+.score-bar-track{flex:1;background:rgba(255,255,255,0.08);border-radius:100px;height:10px;overflow:hidden;}
+.score-bar-fill{height:100%;border-radius:100px;}
+.score-bar-pct{font-size:0.8rem;font-weight:700;width:40px;text-align:right;color:var(--accent);}
+
+/* FAQ */
+.faq-section{margin-bottom:40px;}
+.faq-section h2{font-family:'Playfair Display',serif;font-size:1.6rem;color:var(--navy);font-weight:700;margin-bottom:24px;}
+.faq-item{background:var(--surface);border-radius:12px;border:1px solid var(--border);margin-bottom:12px;overflow:hidden;}
+.faq-q{padding:18px 22px;font-weight:600;font-size:0.93rem;cursor:pointer;display:flex;justify-content:space-between;align-items:center;color:var(--navy);transition:background 0.15s;}
+.faq-q:hover{background:var(--bg);}
+.faq-q .arrow{font-size:1rem;color:var(--text3);transition:transform 0.2s;}
+.faq-q.open .arrow{transform:rotate(180deg);}
+.faq-a{padding:0 22px;max-height:0;overflow:hidden;transition:max-height 0.3s,padding 0.3s;font-size:0.87rem;color:var(--text2);line-height:1.75;}
+.faq-a.open{padding:0 22px 18px;max-height:300px;}
+
+/* Glossary */
+.glossary-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-top:24px;}
+.gloss-item{background:var(--surface);border-radius:12px;padding:18px 20px;border:1px solid var(--border);}
+.gloss-term{font-weight:700;font-size:0.9rem;color:var(--navy);margin-bottom:5px;}
+.gloss-def{font-size:0.82rem;color:var(--text2);line-height:1.6;}
+
+/* CTA */
+.cta-banner{background:linear-gradient(135deg,var(--accent),var(--navy));border-radius:var(--radius);padding:40px;text-align:center;margin-bottom:40px;}
+.cta-banner h2{font-family:'Playfair Display',serif;font-size:1.6rem;color:#fff;font-weight:800;margin-bottom:10px;}
+.cta-banner p{color:rgba(255,255,255,0.65);font-size:0.9rem;margin-bottom:24px;}
+.cta-btn{display:inline-block;background:#fff;color:var(--navy);padding:12px 32px;border-radius:10px;font-weight:700;font-size:0.92rem;text-decoration:none;transition:all 0.2s;}
+.cta-btn:hover{background:var(--bg);transform:scale(1.02);}
+
+/* Section title */
+.sec-title{font-family:'Playfair Display',serif;font-size:1.6rem;color:var(--navy);font-weight:700;margin-bottom:6px;}
+.sec-sub{color:var(--text3);font-size:0.87rem;margin-bottom:28px;}
+
+/* Footer */
+footer{background:var(--navy);color:rgba(255,255,255,0.45);padding:52px 6% 28px;}
+.foot-grid{display:grid;grid-template-columns:2.2fr 1fr 1fr 1fr;gap:40px;margin-bottom:40px;}
+.foot-logo{font-family:'Playfair Display',serif;font-size:1.4rem;color:#fff;text-decoration:none;display:flex;align-items:center;gap:7px;font-weight:800;margin-bottom:14px;}
+.foot-logo .logo-dot{background:var(--accent);}
+.foot-desc{font-size:0.82rem;line-height:1.75;max-width:260px;}
+.foot-col h4{color:#fff;font-size:0.75rem;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;margin-bottom:16px;}
+.foot-col a{display:block;color:rgba(255,255,255,0.42);text-decoration:none;font-size:0.82rem;margin-bottom:9px;transition:color 0.15s;}
+.foot-col a:hover{color:var(--accent);}
+.foot-bottom{border-top:1px solid rgba(255,255,255,0.07);padding-top:24px;font-size:0.75rem;line-height:1.8;color:rgba(255,255,255,0.35);}
+.foot-bottom strong{color:rgba(255,255,255,0.55);}
+
+@media(max-width:768px){nav{display:none;}.tips-grid{grid-template-columns:1fr;}.glossary-grid{grid-template-columns:1fr;}.foot-grid{grid-template-columns:1fr 1fr;}}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <span>Updated weekly — all offers verified</span>
+  <span>Questions? <a href="#">Contact us</a></span>
+</div>
+
+<header>
+  <a class="logo" href="index.html"><span class="logo-dot"></span>&nbsp;CardNest</a>
+  <nav>
+    <a href="index.html">All Cards</a>
+    <a href="cashback.html">Cash Back</a>
+    <a href="travel.html">Travel</a>
+    <a href="build-credit.html">Build Credit</a>
+    <a href="business.html">Business</a>
+    <a href="no-annual-fee.html">No Annual Fee</a>
+    <a href="tips.html" class="active">Credit Tips</a>
+    <a href="index.html" class="nav-btn">Find My Card</a>
+  </nav>
+</header>
+
+<section class="page-hero">
+  <div class="hero-inner">
+    <div class="eyebrow">Learn & Grow</div>
+    <h1>Credit Tips That <span>Actually Help</span></h1>
+    <p>Everything you need to know about building credit, choosing the right card, and making the most of your rewards — explained simply.</p>
+  </div>
+</section>
+
+<div class="page">
+
+  <!-- Tips Grid -->
+  <div class="sec-title">Essential Credit Tips</div>
+  <div class="sec-sub">The fundamentals every cardholder should know</div>
+  <div class="tips-grid">
+    <div class="tip-card">
+      <div class="tip-num">01</div>
+      <div class="tip-title">Starting From Zero</div>
+      <div class="tip-text">Never had a credit card? A secured card is your best first step. Put down a small deposit — typically $200–$500 — use the card for small purchases, pay it off every month, and watch your score climb within 6 months. After about a year of responsible use, most banks will upgrade you to a regular card and return your deposit.</div>
+    </div>
+    <div class="tip-card">
+      <div class="tip-num">02</div>
+      <div class="tip-title">Keep Utilization Under 30%</div>
+      <div class="tip-text">Credit utilization is how much of your limit you're using. If your card limit is $1,000, keep your balance under $300 at all times — that's 30% utilization. Under 10% is ideal for the highest possible scores. Even if you pay your balance in full every month, your reported balance can still affect your score.</div>
+    </div>
+    <div class="tip-card">
+      <div class="tip-num">03</div>
+      <div class="tip-title">Never Miss a Payment</div>
+      <div class="tip-text">Payment history is the biggest factor in your credit score at 35%. Set up autopay for at least the minimum payment so you never miss a due date. One missed payment can drop your score by 50–100 points and stays on your report for 7 years. Always pay the full balance when you can to avoid interest charges.</div>
+    </div>
+    <div class="tip-card">
+      <div class="tip-num">04</div>
+      <div class="tip-title">Don't Apply for Too Many Cards</div>
+      <div class="tip-text">Every credit card application triggers a hard inquiry on your credit report, which can temporarily lower your score by 5–10 points. Multiple applications in a short period signals financial stress to lenders. Only apply for cards you genuinely need and are likely to be approved for based on your current credit level.</div>
+    </div>
+    <div class="tip-card">
+      <div class="tip-num">05</div>
+      <div class="tip-title">Keep Old Cards Open</div>
+      <div class="tip-text">The length of your credit history accounts for 15% of your score. Closing an old credit card — even one you don't use — can shorten your average account age and hurt your score. Keep old cards open with a small recurring charge (like a streaming service) and pay it off automatically each month.</div>
+    </div>
+    <div class="tip-card">
+      <div class="tip-num">06</div>
+      <div class="tip-title">Match the Card to Your Spending</div>
+      <div class="tip-text">The best card for you is the one that earns the most on what you already spend. If you spend $800/month on groceries, a card with 6% grocery cashback beats a flat 2% card every time. List your top spending categories and match them to a card's reward structure before applying.</div>
+    </div>
+    <div class="tip-card">
+      <div class="tip-num">07</div>
+      <div class="tip-title">Use Welcome Bonuses Wisely</div>
+      <div class="tip-text">Welcome bonuses — like 60,000 points after spending $4,000 in 3 months — can be worth $600–$1,200+. But only pursue them if you can hit the spending requirement with your normal purchases. Never overspend just to earn a bonus, as the interest charges will cost you more than the bonus is worth.</div>
+    </div>
+    <div class="tip-card">
+      <div class="tip-num">08</div>
+      <div class="tip-title">Understand Your Statement Date</div>
+      <div class="tip-text">Your credit card reports your balance to the credit bureaus on your statement closing date — not your due date. If you want a lower reported utilization, pay your balance down before the statement closes, not just before the due date. This is a simple trick that can boost your score within one billing cycle.</div>
+    </div>
+  </div>
+
+  <!-- Credit Score Breakdown -->
+  <div class="score-section">
+    <h2>How Your Credit Score is Calculated</h2>
+    <p>Your FICO score — used by most lenders — is made up of five factors. Understanding each one helps you know exactly what to focus on.</p>
+    <div class="score-bars">
+      <div class="score-bar">
+        <div class="score-bar-label">Payment History</div>
+        <div class="score-bar-track"><div class="score-bar-fill" style="width:35%;background:var(--accent);"></div></div>
+        <div class="score-bar-pct">35%</div>
+      </div>
+      <div class="score-bar">
+        <div class="score-bar-label">Amounts Owed (Utilization)</div>
+        <div class="score-bar-track"><div class="score-bar-fill" style="width:30%;background:var(--gold);"></div></div>
+        <div class="score-bar-pct">30%</div>
+      </div>
+      <div class="score-bar">
+        <div class="score-bar-label">Length of Credit History</div>
+        <div class="score-bar-track"><div class="score-bar-fill" style="width:15%;background:#6366f1;"></div></div>
+        <div class="score-bar-pct">15%</div>
+      </div>
+      <div class="score-bar">
+        <div class="score-bar-label">Credit Mix</div>
+        <div class="score-bar-track"><div class="score-bar-fill" style="width:10%;background:#ec4899;"></div></div>
+        <div class="score-bar-pct">10%</div>
+      </div>
+      <div class="score-bar">
+        <div class="score-bar-label">New Credit (Applications)</div>
+        <div class="score-bar-track"><div class="score-bar-fill" style="width:10%;background:#f97316;"></div></div>
+        <div class="score-bar-pct">10%</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FAQ -->
+  <div class="faq-section">
+    <h2>Frequently Asked Questions</h2>
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFAQ(this)">What credit score do I need to get approved for a credit card? <span class="arrow">▾</span></div>
+      <div class="faq-a">It depends on the card. Cards for building credit (secured cards, student cards) typically accept any score — even no credit history. Cards for good credit require a score of 670+. Premium travel cards usually require 720+. Always check the card's requirements before applying to avoid an unnecessary hard inquiry.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFAQ(this)">Does applying for a credit card hurt my score? <span class="arrow">▾</span></div>
+      <div class="faq-a">Yes, but only temporarily and slightly. A hard inquiry from a credit card application typically drops your score by 5–10 points and the effect fades within 12 months. The inquiry stays on your report for 2 years but only affects your score for 12 months. If approved, the new account and available credit can actually help your score over time.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFAQ(this)">What is the difference between a secured and unsecured credit card? <span class="arrow">▾</span></div>
+      <div class="faq-a">A secured card requires you to put down a cash deposit — typically $200–$500 — which becomes your credit limit. This deposit is held as collateral and returned when you close the account or graduate to an unsecured card. Secured cards are designed for people with no credit or poor credit. An unsecured card requires no deposit and is based entirely on your creditworthiness.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFAQ(this)">How long does it take to build a good credit score? <span class="arrow">▾</span></div>
+      <div class="faq-a">With a secured card and responsible use — paying on time, keeping utilization low — you can build a score of 670+ within 12–18 months starting from zero. If you're rebuilding from a low score, expect 2–4 years of consistent positive behavior to fully recover. Negative marks like missed payments fade after 7 years.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFAQ(this)">Should I pay my balance in full every month? <span class="arrow">▾</span></div>
+      <div class="faq-a">Yes — always, if you can. Credit cards charge 20–30% annual interest on carried balances. Carrying even a small balance means the interest charges quickly outweigh any rewards you earn. Pay your full statement balance every month and you effectively use the card for free — and earn rewards on top of it.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFAQ(this)">What is a balance transfer and is it worth it? <span class="arrow">▾</span></div>
+      <div class="faq-a">A balance transfer moves debt from a high-interest card to a new card with a 0% intro APR period (typically 12–21 months). This can save you hundreds in interest charges. There is usually a balance transfer fee of 3–5%. It's worth it if you can pay off the transferred balance before the 0% period ends, otherwise the regular APR kicks in.</div>
+    </div>
+  </div>
+
+  <!-- Glossary -->
+  <div class="sec-title">Credit Card Glossary</div>
+  <div class="sec-sub">Plain-English definitions of the terms you'll see everywhere</div>
+  <div class="glossary-grid">
+    <div class="gloss-item"><div class="gloss-term">APR (Annual Percentage Rate)</div><div class="gloss-def">The yearly interest rate charged on balances you carry. A 24% APR means if you carry a $1,000 balance for a full year, you'll owe $240 in interest.</div></div>
+    <div class="gloss-item"><div class="gloss-term">Credit Utilization</div><div class="gloss-def">The percentage of your available credit limit you're using. If your limit is $5,000 and your balance is $1,000, your utilization is 20%. Keep it under 30%.</div></div>
+    <div class="gloss-item"><div class="gloss-term">Hard Inquiry</div><div class="gloss-def">A check on your credit report triggered when you apply for credit. Temporarily lowers your score by 5–10 points. Stays on your report for 2 years.</div></div>
+    <div class="gloss-item"><div class="gloss-term">Welcome Bonus / Sign-Up Bonus</div><div class="gloss-def">Rewards offered when you spend a certain amount in the first few months. Example: 60,000 points after $4,000 spend in 3 months.</div></div>
+    <div class="gloss-item"><div class="gloss-term">Statement Closing Date</div><div class="gloss-def">The date your billing cycle ends and your statement is generated. This is the balance reported to credit bureaus — not your payment due date.</div></div>
+    <div class="gloss-item"><div class="gloss-term">Grace Period</div><div class="gloss-def">The time between your statement closing date and your payment due date — usually 21–25 days. Pay in full during this period to avoid interest.</div></div>
+    <div class="gloss-item"><div class="gloss-term">Minimum Payment</div><div class="gloss-def">The smallest amount you must pay by the due date to avoid a late fee. Paying only the minimum keeps you in debt longer and costs much more in interest.</div></div>
+    <div class="gloss-item"><div class="gloss-term">Foreign Transaction Fee</div><div class="gloss-def">A fee (usually 3%) charged on purchases made outside the US or in a foreign currency. Travel cards typically waive this fee entirely.</div></div>
+  </div>
+
+  <!-- CTA -->
+  <br><br>
+  <div class="cta-banner">
+    <h2>Ready to Find Your Card?</h2>
+    <p>Browse 200+ credit cards and find the one that fits your life — cash back, travel, build credit, and more.</p>
+    <a href="index.html" class="cta-btn">Browse All Cards →</a>
+  </div>
+
+</div>
+
+<footer>
+  <div class="foot-grid">
+    <div><a class="foot-logo" href="index.html"><span class="logo-dot"></span>&nbsp;CardNest</a><p class="foot-desc">CardNest is your trusted guide to finding the right credit card. Honest comparisons, real offers, and expert credit tips.</p></div>
+    <div class="foot-col"><h4>Cards</h4><a href="cashback.html">Cash Back</a><a href="travel.html">Travel Rewards</a><a href="build-credit.html">Build Credit</a><a href="no-annual-fee.html">No Annual Fee</a><a href="business.html">Business</a><a href="0-apr.html">0% APR</a><a href="secured.html">Secured</a></div>
+    <div class="foot-col"><h4>Learn</h4><a href="tips.html">Credit Tips</a><a href="tips.html">Score Guide</a><a href="tips.html">How Cards Work</a><a href="tips.html">Glossary</a></div>
+    <div class="foot-col"><h4>Company</h4><a href="#">About CardNest</a><a href="#">Contact</a><a href="#">Disclosure</a><a href="#">Privacy Policy</a></div>
+  </div>
+  <div class="foot-bottom"><strong>Advertiser Disclosure:</strong> CardNest may receive compensation when you click on links to credit card products from our partners. Offers subject to change — verify terms on the issuer's site before applying.<br><br>© 2025 CardNest. All rights reserved.</div>
+</footer>
+
+<script>
+function toggleFAQ(el) {
+  const answer = el.nextElementSibling;
+  const isOpen = answer.classList.contains('open');
+  document.querySelectorAll('.faq-a').forEach(a => a.classList.remove('open'));
+  document.querySelectorAll('.faq-q').forEach(q => q.classList.remove('open'));
+  if (!isOpen) { answer.classList.add('open'); el.classList.add('open'); }
+}
+</script>
+</body>
+</html>

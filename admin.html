@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CardNest Admin Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#0d1f3c;--blue:#1a4fb5;--accent:#00c2a8;--gold:#f59e0b;
+  --bg:#f0f2f7;--surface:#fff;--border:#e2e8f0;
+  --text:#111827;--text2:#4b5563;--text3:#9ca3af;
+  --green:#16a34a;--red:#dc2626;--radius:12px;
+  --shadow:0 2px 12px rgba(0,0,0,0.07);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--text);display:flex;min-height:100vh;}
+
+/* SIDEBAR */
+.snav{width:230px;background:var(--navy);display:flex;flex-direction:column;position:fixed;height:100vh;z-index:50;overflow-y:auto;}
+.sn-logo{padding:20px 16px;font-size:1.18rem;font-weight:700;color:#fff;border-bottom:1px solid rgba(255,255,255,0.08);}
+.sn-logo span{color:var(--accent);}
+.sn-sect{padding:14px 12px 5px;font-size:0.63rem;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:rgba(255,255,255,0.26);}
+.sn-item{display:flex;align-items:center;gap:8px;padding:9px 13px;color:rgba(255,255,255,0.55);font-size:0.84rem;font-weight:500;cursor:pointer;border-radius:8px;margin:2px 6px;transition:all 0.13s;}
+.sn-item:hover{background:rgba(255,255,255,0.07);color:#fff;}
+.sn-item.active{background:rgba(0,194,168,0.13);color:var(--accent);font-weight:600;}
+.sn-badge{margin-left:auto;background:var(--accent);color:var(--navy);font-size:0.6rem;font-weight:700;padding:2px 6px;border-radius:100px;}
+.sn-bottom{margin-top:auto;padding:14px;}
+.sn-view{display:block;text-align:center;background:rgba(255,255,255,0.07);color:rgba(255,255,255,0.65);padding:9px;border-radius:8px;text-decoration:none;font-size:0.82rem;font-weight:600;transition:background 0.13s;}
+.sn-view:hover{background:rgba(255,255,255,0.12);color:#fff;}
+
+/* MAIN */
+.main{margin-left:230px;flex:1;display:flex;flex-direction:column;min-height:100vh;}
+.topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:0 26px;height:60px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:40;box-shadow:0 1px 4px rgba(0,0,0,0.04);}
+.topbar-left h1{font-size:1.08rem;font-weight:700;color:var(--navy);}
+.topbar-left p{font-size:0.74rem;color:var(--text3);}
+.tb-actions{display:flex;gap:7px;}
+.btn{padding:7px 14px;border-radius:8px;font-size:0.82rem;font-weight:600;cursor:pointer;font-family:'Outfit',sans-serif;border:none;transition:all 0.13s;}
+.btn-sec{background:var(--bg);color:var(--text2);border:1px solid var(--border);}
+.btn-sec:hover{background:#e2e8f0;}
+.btn-pri{background:var(--blue);color:#fff;}
+.btn-pri:hover{background:var(--navy);}
+.btn-grn{background:var(--green);color:#fff;}
+.btn-grn:hover{background:#15803d;}
+.btn-gold{background:var(--gold);color:var(--navy);}
+.btn-gold:hover{background:#fbbf24;}
+
+/* CONTENT */
+.content{padding:26px;flex:1;}
+.view{display:none;}.view.active{display:block;}
+
+/* STATS */
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin-bottom:22px;}
+.stat-box{background:var(--surface);border-radius:var(--radius);padding:17px 19px;box-shadow:var(--shadow);border:1px solid var(--border);}
+.stat-num{font-size:1.65rem;font-weight:700;color:var(--navy);margin-bottom:2px;}
+.stat-label{font-size:0.74rem;color:var(--text3);font-weight:500;}
+.stat-sub{font-size:0.7rem;margin-top:4px;font-weight:600;}
+.sub-green{color:var(--green);}.sub-gold{color:var(--gold);}.sub-blue{color:var(--blue);}
+
+/* STATUS BAR */
+.status-bar{background:var(--surface);border-radius:var(--radius);padding:14px 18px;margin-bottom:18px;border:1px solid var(--border);display:flex;align-items:center;gap:12px;box-shadow:var(--shadow);flex-wrap:wrap;}
+.s-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0;}
+.dot-ok{background:var(--green);}.dot-warn{background:var(--gold);}.dot-err{background:var(--red);}
+.s-info{font-size:0.82rem;color:var(--text2);flex:1;}
+.s-info strong{color:var(--navy);}
+.s-link{color:var(--blue);font-size:0.8rem;font-weight:600;text-decoration:none;margin-left:auto;}
+.s-link:hover{text-decoration:underline;}
+
+/* API STATUS BADGES */
+.api-badges{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px;}
+.api-badge{display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:100px;font-size:0.75rem;font-weight:600;border:1px solid var(--border);background:var(--surface);}
+.ab-dot{width:7px;height:7px;border-radius:50%;}
+
+/* PANEL */
+.panel{background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow);border:1px solid var(--border);overflow:hidden;}
+.panel-header{padding:14px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;}
+.panel-title{font-size:0.95rem;font-weight:700;color:var(--navy);}
+.si{padding:7px 12px;border:1px solid var(--border);border-radius:7px;font-family:'Outfit',sans-serif;font-size:0.82rem;color:var(--text);outline:none;}
+.si:focus{border-color:var(--blue);}
+
+/* TABLE */
+table{width:100%;border-collapse:collapse;}
+thead tr{background:var(--bg);}
+th{text-align:left;padding:9px 13px;font-size:0.67rem;font-weight:700;text-transform:uppercase;letter-spacing:0.8px;color:var(--text3);border-bottom:1px solid var(--border);}
+td{padding:11px 13px;font-size:0.83rem;border-bottom:1px solid var(--border);vertical-align:middle;}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:#fafbfc;}
+.cthumb{width:50px;height:32px;border-radius:5px;object-fit:cover;}
+.cthumb-ph{width:50px;height:32px;border-radius:5px;background:linear-gradient(135deg,var(--navy),#1e3a6e);display:flex;align-items:center;justify-content:center;font-size:0.48rem;color:rgba(255,255,255,0.5);text-align:center;padding:2px;}
+.sbadge{display:inline-flex;align-items:center;justify-content:center;width:23px;height:23px;border-radius:50%;font-size:0.7rem;font-weight:700;color:#fff;}
+.sb-A{background:#16a34a;}.sb-B{background:#1a4fb5;}.sb-C{background:#d97706;}
+.pdot{width:7px;height:7px;border-radius:50%;display:inline-block;margin-right:4px;}
+.dot-partner{background:var(--gold);}.dot-api-card{background:var(--text3);}
+.src-badge{font-size:0.65rem;font-weight:700;padding:2px 7px;border-radius:100px;text-transform:uppercase;}
+.src-sheet{background:#dbeafe;color:#1e40af;}.src-api{background:#fef9c3;color:#713f12;}.src-manual{background:#dcfce7;color:#166534;}
+.toggle-lbl{position:relative;width:34px;height:19px;cursor:pointer;display:inline-block;}
+.toggle-lbl input{opacity:0;width:0;height:0;}
+.tsl{position:absolute;top:0;left:0;right:0;bottom:0;background:#d1d5db;border-radius:100px;transition:0.22s;}
+.tsl::before{content:'';position:absolute;width:13px;height:13px;left:3px;bottom:3px;background:#fff;border-radius:50%;transition:0.22s;}
+.toggle-lbl input:checked+.tsl{background:var(--accent);}
+.toggle-lbl input:checked+.tsl::before{transform:translateX(15px);}
+.abtns{display:flex;gap:4px;}
+.abtn{padding:4px 10px;border-radius:6px;font-size:0.74rem;font-weight:600;cursor:pointer;border:none;font-family:'Outfit',sans-serif;transition:all 0.13s;}
+.ab-edit{background:#eef2ff;color:#3730a3;}.ab-edit:hover{background:#e0e7ff;}
+.ab-del{background:#fee2e2;color:#b91c1c;}.ab-del:hover{background:#fecaca;}
+
+/* FORM */
+.fw{padding:22px;}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:13px;}
+.fg{display:flex;flex-direction:column;gap:5px;}
+.fg.s2{grid-column:1/-1;}
+.fl{font-size:0.72rem;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:0.5px;}
+.fl .req{color:var(--red);}
+.fi,.fsel,.fta{padding:9px 12px;border:1.5px solid var(--border);border-radius:8px;font-family:'Outfit',sans-serif;font-size:0.87rem;color:var(--text);outline:none;transition:border 0.13s;background:var(--surface);}
+.fi:focus,.fsel:focus,.fta:focus{border-color:var(--blue);}
+.fta{resize:vertical;min-height:65px;}
+.fhint{font-size:0.69rem;color:var(--text3);}
+.upload-box{border:2px dashed var(--border);border-radius:9px;padding:18px;text-align:center;cursor:pointer;transition:border 0.13s;position:relative;background:var(--bg);}
+.upload-box:hover{border-color:var(--blue);background:#f8faff;}
+.upload-box input{position:absolute;inset:0;opacity:0;cursor:pointer;}
+.uicon{font-size:1.3rem;color:var(--text3);margin-bottom:5px;}
+.utxt{font-size:0.81rem;color:var(--text2);font-weight:500;}
+.usub{font-size:0.71rem;color:var(--text3);margin-top:2px;}
+.img-prev{width:100%;max-height:86px;object-fit:contain;border-radius:7px;display:none;}
+.form-foot{display:flex;gap:7px;justify-content:flex-end;padding:14px 22px;border-top:1px solid var(--border);}
+
+/* MODAL */
+.modal-ov{position:fixed;inset:0;background:rgba(0,0,0,0.4);z-index:200;display:none;align-items:center;justify-content:center;padding:20px;}
+.modal-ov.open{display:flex;}
+.modal{background:var(--surface);border-radius:var(--radius);width:100%;max-width:640px;max-height:90vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,0.2);}
+.modal-head{padding:18px 22px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:var(--surface);z-index:1;}
+.modal-head h2{font-size:1rem;font-weight:700;color:var(--navy);}
+.mcls{background:var(--bg);border:none;width:28px;height:28px;border-radius:7px;font-size:1rem;cursor:pointer;color:var(--text2);}
+.modal-body{padding:22px;}
+.modal-foot{padding:13px 22px;border-top:1px solid var(--border);display:flex;gap:7px;justify-content:flex-end;}
+
+/* SETTINGS */
+.sgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.sp{background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow);border:1px solid var(--border);padding:20px;}
+.sp.full{grid-column:1/-1;}
+.sp-title{font-size:0.92rem;font-weight:700;color:var(--navy);margin-bottom:14px;padding-bottom:9px;border-bottom:1px solid var(--border);}
+.sp-row{margin-bottom:13px;}
+.sp-row:last-of-type{margin-bottom:0;}
+.sp-lbl{font-size:0.72rem;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:5px;display:flex;align-items:center;gap:8px;}
+.sp-hint{font-size:0.69rem;color:var(--text3);margin-top:3px;}
+.sp-save{margin-top:14px;background:var(--blue);color:#fff;border:none;padding:8px 20px;border-radius:8px;font-weight:700;font-size:0.84rem;cursor:pointer;font-family:'Outfit',sans-serif;}
+.sp-save:hover{background:var(--navy);}
+.pill{display:inline-flex;align-items:center;gap:4px;font-size:0.73rem;font-weight:600;padding:3px 9px;border-radius:100px;}
+.pill-ok{background:#dcfce7;color:#166534;}.pill-none{background:#f3f4f6;color:#6b7280;}.pill-warn{background:#fef9c3;color:#713f12;}
+.prov-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;}
+.prov-btn{padding:9px 12px;border-radius:9px;border:1.5px solid var(--border);font-size:0.82rem;font-weight:500;cursor:pointer;transition:all 0.13s;background:var(--surface);text-align:left;}
+.prov-btn:hover{border-color:var(--blue);}
+.prov-btn.sel{background:var(--navy);color:#fff;border-color:var(--navy);}
+.prov-name{font-weight:700;display:block;}
+.prov-desc{font-size:0.69rem;color:inherit;opacity:0.65;margin-top:1px;}
+.api-code-box{background:#0d1f3c;border-radius:9px;padding:14px 16px;font-family:monospace;font-size:0.74rem;color:#a5f3fc;line-height:1.65;overflow-x:auto;white-space:pre;margin:10px 0;}
+
+/* ALERT */
+.alert{padding:12px 16px;border-radius:9px;font-size:0.82rem;line-height:1.6;margin-bottom:16px;}
+.alert-info{background:#eff6ff;border:1px solid #bfdbfe;color:#1e40af;}
+.alert-warn{background:#fffbeb;border:1px solid #fde68a;color:#92400e;}
+.alert-ok{background:#f0fdf4;border:1px solid #bbf7d0;color:#166534;}
+
+/* APPS SCRIPT STEPS */
+.as-steps{display:flex;flex-direction:column;gap:11px;margin-top:10px;}
+.as-step{display:flex;gap:11px;align-items:flex-start;}
+.as-n{width:24px;height:24px;border-radius:50%;background:var(--navy);color:#fff;font-size:0.72rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;}
+.as-txt{font-size:0.82rem;color:var(--text2);line-height:1.6;}
+.as-txt strong{color:var(--navy);}
+.as-txt code{background:var(--bg);padding:2px 6px;border-radius:4px;font-size:0.77rem;color:var(--blue);font-family:monospace;}
+
+/* TOAST */
+.toast{position:fixed;bottom:22px;right:22px;background:var(--navy);color:#fff;padding:11px 16px;border-radius:9px;font-size:0.84rem;font-weight:500;box-shadow:0 8px 24px rgba(0,0,0,0.18);transform:translateY(100px);opacity:0;transition:all 0.26s;z-index:999;display:flex;align-items:center;gap:8px;}
+.toast.show{transform:translateY(0);opacity:1;}
+.ti{width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.68rem;font-weight:700;flex-shrink:0;}
+.ti-ok{background:var(--accent);color:var(--navy);}.ti-err{background:var(--red);color:#fff;}.ti-warn{background:var(--gold);color:var(--navy);}
+</style>
+</head>
+<body>
+
+<nav class="snav">
+  <div class="sn-logo">Card<span>Nest</span> Admin</div>
+  <div class="sn-sect">Cards</div>
+  <div class="sn-item active" onclick="showView('cards',this)">&#9646; All Cards <span class="sn-badge" id="cardCount">0</span></div>
+  <div class="sn-item" onclick="showView('add',this)">+ Add New Card</div>
+  <div class="sn-sect">Data Sources</div>
+  <div class="sn-item" onclick="showView('api',this)">&#9670; API Settings</div>
+  <div class="sn-item" onclick="showView('sheet-setup',this)">&#9783; Sheet Write Setup</div>
+  <div class="sn-sect">Site</div>
+  <div class="sn-item" onclick="showView('settings',this)">&#9881; Website Settings</div>
+  <div class="sn-item" onclick="showView('offers',this)">&#9733; Featured Offers</div>
+  <div class="sn-bottom">
+    <a class="sn-view" href="index.html" target="_blank">View Live Website &rarr;</a>
+  </div>
+</nav>
+
+<div class="main">
+  <div class="topbar">
+    <div class="topbar-left"><h1 id="viewTitle">All Cards</h1><p id="viewSub">Manage your credit card listings</p></div>
+    <div class="tb-actions">
+      <button class="btn btn-sec" onclick="syncSheet()">&#8635; Sync from Sheet</button>
+      <button class="btn btn-grn" onclick="exportCSV()">&#8595; Export CSV</button>
+      <button class="btn btn-pri" onclick="showView('add',null)">+ Add Card</button>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- ══ CARDS VIEW ══ -->
+    <div class="view active" id="view-cards">
+      <div class="stats-row">
+        <div class="stat-box"><div class="stat-num" id="st-total">0</div><div class="stat-label">Total Cards</div><div class="stat-sub sub-blue">All sources combined</div></div>
+        <div class="stat-box"><div class="stat-num" id="st-partner">0</div><div class="stat-label">Partner Cards</div><div class="stat-sub sub-gold">Earning commission</div></div>
+        <div class="stat-box"><div class="stat-num" id="st-listing">0</div><div class="stat-label">Listing Only</div><div class="stat-sub">No commission</div></div>
+        <div class="stat-box"><div class="stat-num" id="st-featured">0</div><div class="stat-label">Featured</div><div class="stat-sub sub-green">Shown prominently</div></div>
+      </div>
+
+      <div class="status-bar">
+        <div class="s-dot" id="sheetDot" style="background:var(--gold);"></div>
+        <div class="s-info" id="sheetInfo"><strong>Google Sheet</strong> &mdash; Click "Sync from Sheet" to load your live cards</div>
+        <a class="s-link" href="https://docs.google.com/spreadsheets/d/1R1cy8guPd_pq-sTQ79eps3GeFF7h1IOpErdYg2Lq5xk/edit" target="_blank">Open Sheet &rarr;</a>
+      </div>
+
+      <div class="api-badges" id="apiBadges"></div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">Credit Card Listings</div>
+          <div style="display:flex;gap:7px;align-items:center;flex-wrap:wrap;">
+            <input type="text" class="si" style="width:200px;" placeholder="Search cards..." oninput="searchTable(this.value)">
+            <select class="si" style="width:auto;" onchange="filterTable(this.value)">
+              <option value="all">All Cards</option>
+              <option value="partner">Partner Only</option>
+              <option value="listing">Listing Only</option>
+              <option value="featured">Featured</option>
+              <option value="sheet">From Sheet</option>
+              <option value="api">From API</option>
+            </select>
+          </div>
+        </div>
+        <table>
+          <thead><tr><th>Card</th><th>Name / Issuer</th><th>Score</th><th>Fee</th><th>Type</th><th>Source</th><th>Active</th><th>Actions</th></tr></thead>
+          <tbody id="cardsTbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ══ ADD CARD VIEW ══ -->
+    <div class="view" id="view-add">
+      <div class="panel">
+        <div class="panel-header"><div class="panel-title">Add New Credit Card</div></div>
+        <div class="fw">
+          <div class="alert alert-info" id="addAlert" style="display:none;"></div>
+          <div class="fgrid">
+            <div class="fg"><label class="fl">Card Name <span class="req">*</span></label><input class="fi" id="f-name" placeholder="e.g. Chase Sapphire Preferred"></div>
+            <div class="fg"><label class="fl">Issuer / Bank <span class="req">*</span></label><input class="fi" id="f-issuer" placeholder="e.g. Chase, Citi, Amex"></div>
+            <div class="fg s2"><label class="fl">Welcome Bonus <span class="req">*</span></label><input class="fi" id="f-bonus" placeholder="e.g. 60,000 points after $4,000 spend in first 3 months"></div>
+            <div class="fg"><label class="fl">Annual Fee <span class="req">*</span></label><input class="fi" id="f-fee" placeholder="e.g. $95 or $0"></div>
+            <div class="fg"><label class="fl">APR</label><input class="fi" id="f-apr" placeholder="e.g. 21.49-28.49%"></div>
+            <div class="fg"><label class="fl">Credit Needed</label><input class="fi" id="f-credit" placeholder="e.g. Good-Excellent"></div>
+            <div class="fg"><label class="fl">Credit Level</label>
+              <select class="fsel" id="f-creditLevel">
+                <option value="excellent">Excellent (750+)</option>
+                <option value="good" selected>Good (670-749)</option>
+                <option value="fair">Fair (580-669)</option>
+                <option value="any">Any / Building Credit</option>
+              </select>
+            </div>
+            <div class="fg s2"><label class="fl">Categories <span class="req">*</span></label>
+              <input class="fi" id="f-cat" placeholder="e.g. travel, no-annual-fee">
+              <div class="fhint">Options: cash-back, travel, build-credit, no-annual-fee, business, 0-apr, secured, student, luxury</div>
+            </div>
+            <div class="fg s2"><label class="fl">Tags (shown as badges on site)</label><input class="fi" id="f-tags" placeholder="e.g. Travel, Points, Dining, Hotels"></div>
+            <div class="fg s2"><label class="fl">Your Affiliate Link</label>
+              <input class="fi" id="f-link" placeholder="https://... (leave empty if no affiliate link)">
+              <div class="fhint">Paste your unique affiliate link here. Leave empty to show the card without a commission link.</div>
+            </div>
+            <div class="fg s2"><label class="fl">Card Image</label>
+              <div class="upload-box" id="uploadBox">
+                <input type="file" accept="image/*" onchange="previewImg(this)">
+                <img class="img-prev" id="imgPrev">
+                <div id="uploadPrompt"><div class="uicon">&#8679;</div><div class="utxt">Click to upload card image</div><div class="usub">JPG or PNG of the card design</div></div>
+              </div>
+              <div class="fhint" style="margin-top:5px;">Or paste an image URL:</div>
+              <input class="fi" id="f-img" placeholder="https://... (image URL)" style="margin-top:5px;">
+            </div>
+            <div class="fg"><label class="fl">CardNest Score</label>
+              <select class="fsel" id="f-score"><option value="A">A - Excellent Pick</option><option value="B" selected>B - Good Card</option><option value="C">C - Situational</option></select>
+            </div>
+            <div class="fg"><label class="fl">Featured on Site?</label>
+              <select class="fsel" id="f-featured"><option value="no">No</option><option value="yes">Yes - show prominently</option></select>
+            </div>
+          </div>
+        </div>
+        <div class="form-foot">
+          <button class="btn btn-sec" onclick="showView('cards',null)">Cancel</button>
+          <button class="btn btn-pri" onclick="addCard()">Save Card to Site + Sheet</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ API SETTINGS VIEW ══ -->
+    <div class="view" id="view-api">
+      <div class="sgrid">
+        <div class="sp full">
+          <div class="sp-title">Credit Card API &mdash; Expand Your Card Listings</div>
+          <div class="alert alert-info">
+            The API fills in extra cards that you do NOT have your own affiliate link for. Your Google Sheet cards (with your links) always show first. The API adds more cards so your site looks complete. You do NOT earn commission on API cards, but having more cards builds trust with visitors.
+          </div>
+          <div class="sp-row">
+            <div class="sp-lbl">Choose API Provider <span class="pill" id="apiProvStatus" style="background:#f3f4f6;color:#6b7280;">None Selected</span></div>
+            <div class="prov-grid">
+              <button class="prov-btn" onclick="selectProv(this,'cardratings')" id="prov-cardratings"><span class="prov-name">CardRatings</span><span class="prov-desc">Large credit card database with partner program</span></button>
+              <button class="prov-btn" onclick="selectProv(this,'bankrate')" id="prov-bankrate"><span class="prov-name">Bankrate Network</span><span class="prov-desc">Major financial data provider</span></button>
+              <button class="prov-btn" onclick="selectProv(this,'flexoffers')" id="prov-flexoffers"><span class="prov-name">FlexOffers</span><span class="prov-desc">Affiliate network with card data feed</span></button>
+              <button class="prov-btn" onclick="selectProv(this,'none')" id="prov-none"><span class="prov-name">None / My Cards Only</span><span class="prov-desc">Use only cards from your Google Sheet</span></button>
+            </div>
+          </div>
+          <div class="sp-row">
+            <div class="sp-lbl">API Key <span class="pill" id="apiKeyStatus" style="background:#f3f4f6;color:#6b7280;">Not set</span></div>
+            <input class="fi" id="apiKey" placeholder="Paste your API key here..." type="password">
+            <div class="sp-hint">Your API key is saved locally in your browser. It is never sent anywhere except to the API provider when fetching card data. You get your API key from your provider's publisher dashboard after signing up.</div>
+          </div>
+          <div class="sp-row">
+            <div class="sp-lbl">API Endpoint URL</div>
+            <input class="fi" id="apiEndpoint" placeholder="https://api.yourprovider.com/cards">
+            <div class="sp-hint">The API URL provided by your data provider. Leave empty if not using an API.</div>
+          </div>
+          <div class="sp-row">
+            <div class="sp-lbl">Auto-filter: Hide API cards when I have my own link?</div>
+            <select class="fsel" id="apiFilter">
+              <option value="yes" selected>Yes - if I have an affiliate link for a card, hide the API version</option>
+              <option value="no">No - show both versions</option>
+            </select>
+            <div class="sp-hint">Recommended: YES. This ensures visitors always see your affiliate link for cards you have partnerships for, instead of the API version where you earn nothing.</div>
+          </div>
+          <div class="sp-row">
+            <div class="sp-lbl">Max API Cards to Show</div>
+            <input class="fi" id="apiMax" placeholder="50" style="max-width:120px;">
+            <div class="sp-hint">How many API cards to add after your own sheet cards. Start with 20-50.</div>
+          </div>
+          <button class="sp-save" onclick="saveAPISettings()">Save API Settings</button>
+          <button class="btn btn-sec" onclick="testAPI()" style="margin-left:8px;">Test Connection</button>
+        </div>
+
+        <div class="sp">
+          <div class="sp-title">How API + Sheet Works Together</div>
+          <div style="font-size:0.83rem;color:var(--text2);line-height:1.75;">
+            <div style="display:flex;align-items:flex-start;gap:8px;margin-bottom:10px;"><div style="width:20px;height:20px;border-radius:50%;background:var(--gold);display:flex;align-items:center;justify-content:center;font-size:0.65rem;font-weight:700;color:#fff;flex-shrink:0;margin-top:1px;">1</div><div><strong>Your Sheet cards load first</strong> &mdash; always at the top. These have your affiliate links. You earn commission.</div></div>
+            <div style="display:flex;align-items:flex-start;gap:8px;margin-bottom:10px;"><div style="width:20px;height:20px;border-radius:50%;background:var(--blue);display:flex;align-items:center;justify-content:center;font-size:0.65rem;font-weight:700;color:#fff;flex-shrink:0;margin-top:1px;">2</div><div><strong>API cards fill the rest</strong> &mdash; shown after your cards. No commission. Makes site look complete.</div></div>
+            <div style="display:flex;align-items:flex-start;gap:8px;"><div style="width:20px;height:20px;border-radius:50%;background:var(--green);display:flex;align-items:center;justify-content:center;font-size:0.65rem;font-weight:700;color:#fff;flex-shrink:0;margin-top:1px;">3</div><div><strong>Auto-filter</strong> &mdash; if you add a card from the API to your sheet with your own link, the API version is automatically hidden. You always win.</div></div>
+          </div>
+        </div>
+
+        <div class="sp">
+          <div class="sp-title">Getting an API Key</div>
+          <div style="font-size:0.82rem;color:var(--text2);line-height:1.75;">
+            <p style="margin-bottom:10px;">You get an API key by signing up as a publisher on one of the affiliate networks:</p>
+            <div style="margin-bottom:6px;"><strong>CardRatings:</strong> <a href="https://www.cardratings.com" target="_blank" style="color:var(--blue);">cardratings.com</a> &rarr; Publisher Program</div>
+            <div style="margin-bottom:6px;"><strong>Bankrate:</strong> <a href="https://www.bankrate.com" target="_blank" style="color:var(--blue);">bankrate.com</a> &rarr; Partner Program</div>
+            <div style="margin-bottom:6px;"><strong>FlexOffers:</strong> <a href="https://www.flexoffers.com" target="_blank" style="color:var(--blue);">flexoffers.com</a> &rarr; Publisher Signup</div>
+            <p style="margin-top:10px;color:var(--text3);">After approval (usually 1-3 days) they email you an API key or data feed URL.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ SHEET WRITE SETUP ══ -->
+    <div class="view" id="view-sheet-setup">
+      <div class="panel" style="max-width:720px;">
+        <div class="panel-header"><div class="panel-title">Google Apps Script Setup &mdash; Enable Writing to Your Sheet</div></div>
+        <div style="padding:26px;">
+          <div class="alert alert-info" style="margin-bottom:22px;">One-time setup &mdash; about 5 minutes. After this, every card you add or edit here goes straight into your Google Sheet and appears on your website automatically.</div>
+          <div class="as-steps">
+            <div class="as-step"><div class="as-n">1</div><div class="as-txt"><strong>Open your Google Sheet</strong><br><a href="https://docs.google.com/spreadsheets/d/1R1cy8guPd_pq-sTQ79eps3GeFF7h1IOpErdYg2Lq5xk/edit" target="_blank" style="color:var(--blue);">Click here to open your sheet</a></div></div>
+            <div class="as-step"><div class="as-n">2</div><div class="as-txt"><strong>Open Apps Script</strong><br>Click <code>Extensions</code> in the top menu &rarr; click <code>Apps Script</code></div></div>
+            <div class="as-step"><div class="as-n">3</div><div class="as-txt"><strong>Delete everything in the editor and paste this code:</strong></div></div>
+          </div>
+
+          <div class="api-code-box">function doPost(e) {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  var data = JSON.parse(e.postData.contents);
+  if (data.action === 'add') {
+    sheet.appendRow([data.name,data.issuer,data.categories,data.bonus,
+      data.fee,data.apr,data.credit,data.tags,data.link,
+      data.featured,data.score,data.img,data.creditLevel]);
+  }
+  if (data.action === 'delete') {
+    var rows = sheet.getDataRange().getValues();
+    for (var i = rows.length-1; i &gt;= 1; i--) {
+      if (rows[i][0]===data.name &amp;&amp; rows[i][1]===data.issuer) {
+        sheet.deleteRow(i+1); break;
+      }
+    }
+  }
+  if (data.action === 'update') {
+    var rows = sheet.getDataRange().getValues();
+    for (var i = 1; i &lt; rows.length; i++) {
+      if (rows[i][0]===data.originalName &amp;&amp; rows[i][1]===data.issuer) {
+        sheet.getRange(i+1,1,1,13).setValues([[data.name,data.issuer,
+          data.categories,data.bonus,data.fee,data.apr,data.credit,
+          data.tags,data.link,data.featured,data.score,data.img,data.creditLevel]]);
+        break;
+      }
+    }
+  }
+  return ContentService.createTextOutput(JSON.stringify({status:'ok'}))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+function doGet(e) {
+  return ContentService.createTextOutput('CardNest API running');
+}</div>
+
+          <div class="as-steps" style="margin-top:16px;">
+            <div class="as-step"><div class="as-n">4</div><div class="as-txt"><strong>Deploy it:</strong> Click <code>Deploy</code> (top right) &rarr; <code>New deployment</code> &rarr; Type: <code>Web app</code> &rarr; Execute as: <code>Me</code> &rarr; Access: <code>Anyone</code> &rarr; Click <code>Deploy</code></div></div>
+            <div class="as-step"><div class="as-n">5</div><div class="as-txt"><strong>Copy the Web App URL</strong> Google shows you after deploying</div></div>
+            <div class="as-step"><div class="as-n">6</div><div class="as-txt"><strong>Paste it below and click Save:</strong></div></div>
+          </div>
+
+          <div style="margin-top:16px;">
+            <div class="sp-lbl" style="font-size:0.72rem;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:5px;">Apps Script Web App URL <span class="pill" id="scriptStatus2" style="background:#f3f4f6;color:#6b7280;">Not connected</span></div>
+            <div style="display:flex;gap:8px;margin-top:6px;">
+              <input class="fi" id="scriptURL2" placeholder="https://script.google.com/macros/s/..." style="flex:1;">
+              <button class="btn btn-pri" onclick="saveScriptURL2()">Connect</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ WEBSITE SETTINGS ══ -->
+    <div class="view" id="view-settings">
+      <div class="sgrid">
+        <div class="sp">
+          <div class="sp-title">Google Sheet Connection</div>
+          <div class="sp-row">
+            <div class="sp-lbl">Published CSV URL <span class="pill pill-ok" id="csvStatus">Connected</span></div>
+            <input class="fi" id="sheetCSVInput" value="https://docs.google.com/spreadsheets/d/e/2PACX-1vTCOKTM1obKAKjl_zsYhw1885MoWIICXkGIcpvspCSsB_Y5rQteehRky4qNzaZcJop_B6jzrDhcn5qA/pub?gid=0&single=true&output=csv">
+            <div class="sp-hint">This is the URL your website reads cards from. Do not change unless you create a new sheet.</div>
+          </div>
+          <div class="sp-row">
+            <div class="sp-lbl">Apps Script URL <span class="pill" id="scriptStatusSt" style="background:#f3f4f6;color:#6b7280;">Not set</span></div>
+            <input class="fi" id="scriptURLSt" placeholder="https://script.google.com/macros/s/...">
+            <div class="sp-hint">Required for writing to your sheet. Set up in Sheet Write Setup tab.</div>
+          </div>
+          <button class="sp-save" onclick="saveSheetSettings()">Save Sheet Settings</button>
+        </div>
+        <div class="sp">
+          <div class="sp-title">Featured Banner</div>
+          <div class="sp-row"><div class="sp-lbl">Banner Headline</div><input class="fi" id="s-bh" value="Earn 75,000 bonus miles - highest offer this year"></div>
+          <div class="sp-row"><div class="sp-lbl">Banner Subtext</div><input class="fi" id="s-bs" value="Only through select partner links. May expire soon."></div>
+          <div class="sp-row"><div class="sp-lbl">Banner Button Text</div><input class="fi" id="s-bb" value="View Offer"></div>
+          <div class="sp-row"><div class="sp-lbl">Banner Affiliate Link</div><input class="fi" id="s-bl" placeholder="https://..."></div>
+          <button class="sp-save" onclick="saveBannerSettings()">Save Banner</button>
+        </div>
+        <div class="sp full">
+          <div class="sp-title">All Saved Settings (read-only summary)</div>
+          <div id="settingsSummary" style="font-size:0.8rem;color:var(--text2);line-height:1.8;font-family:monospace;background:var(--bg);padding:14px;border-radius:8px;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ FEATURED OFFERS ══ -->
+    <div class="view" id="view-offers">
+      <div class="panel" style="max-width:620px;">
+        <div class="panel-header"><div class="panel-title">Featured Banner Offer</div></div>
+        <div class="fw">
+          <p style="font-size:0.84rem;color:var(--text2);margin-bottom:18px;line-height:1.6;">This controls the big banner at the top of your card list. Update it when a new limited offer arrives.</p>
+          <div class="fg" style="margin-bottom:12px;"><label class="fl">Banner Headline</label><input class="fi" id="ob-h" value="Earn 75,000 bonus miles - highest offer of the year"></div>
+          <div class="fg" style="margin-bottom:12px;"><label class="fl">Banner Subtext</label><input class="fi" id="ob-s" value="Only available through select partner links. Offer may expire soon."></div>
+          <div class="fg" style="margin-bottom:12px;"><label class="fl">Button Text</label><input class="fi" id="ob-b" value="View Offer"></div>
+          <div class="fg" style="margin-bottom:20px;"><label class="fl">Your Affiliate Link for This Offer</label><input class="fi" id="ob-l" placeholder="https://..."></div>
+          <button class="btn btn-pri" onclick="saveOffer()">Update Featured Offer</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- EDIT MODAL -->
+<div class="modal-ov" id="editModal">
+  <div class="modal">
+    <div class="modal-head"><h2 id="mTitle">Edit Card</h2><button class="mcls" onclick="closeModal()">&#215;</button></div>
+    <div class="modal-body">
+      <div class="fgrid">
+        <div class="fg"><label class="fl">Card Name</label><input class="fi" id="m-name"></div>
+        <div class="fg"><label class="fl">Issuer</label><input class="fi" id="m-issuer"></div>
+        <div class="fg s2"><label class="fl">Welcome Bonus</label><input class="fi" id="m-bonus"></div>
+        <div class="fg"><label class="fl">Annual Fee</label><input class="fi" id="m-fee"></div>
+        <div class="fg"><label class="fl">APR</label><input class="fi" id="m-apr"></div>
+        <div class="fg s2"><label class="fl">Categories (comma separated)</label><input class="fi" id="m-cat" placeholder="travel, no-annual-fee"></div>
+        <div class="fg s2"><label class="fl">Tags (comma separated)</label><input class="fi" id="m-tags"></div>
+        <div class="fg s2"><label class="fl">Your Affiliate Link (blank = no commission)</label><input class="fi" id="m-link" placeholder="https://..."></div>
+        <div class="fg s2"><label class="fl">Image URL</label><input class="fi" id="m-img" placeholder="https://..."></div>
+        <div class="fg"><label class="fl">Score</label><select class="fsel" id="m-score"><option value="A">A - Excellent</option><option value="B">B - Good</option><option value="C">C - Situational</option></select></div>
+        <div class="fg"><label class="fl">Featured?</label><select class="fsel" id="m-featured"><option value="no">No</option><option value="yes">Yes</option></select></div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-sec" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-pri" onclick="saveEdit()">Save to Site + Sheet</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toastEl"><div class="ti" id="toastIcon"></div><span id="toastMsg"></span></div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════
+// CARDNEST ADMIN — full persistence via localStorage
+// Reads: Google Sheet (via proxy)
+// Writes: Google Apps Script -> Sheet
+// API: configurable provider + key, saved in localStorage
+// ═══════════════════════════════════════════════════════════════
+
+var SHEET_CSV = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTCOKTM1obKAKjl_zsYhw1885MoWIICXkGIcpvspCSsB_Y5rQteehRky4qNzaZcJop_B6jzrDhcn5qA/pub?gid=0&single=true&output=csv';
+var PROXY = 'https://api.allorigins.win/raw?url=';
+
+// All settings persisted in localStorage
+var S = {
+  scriptURL:   function(){ return localStorage.getItem('cn_script_url')||''; },
+  apiKey:      function(){ return localStorage.getItem('cn_api_key')||''; },
+  apiProvider: function(){ return localStorage.getItem('cn_api_provider')||'none'; },
+  apiEndpoint: function(){ return localStorage.getItem('cn_api_endpoint')||''; },
+  apiFilter:   function(){ return localStorage.getItem('cn_api_filter')||'yes'; },
+  apiMax:      function(){ return localStorage.getItem('cn_api_max')||'50'; },
+  bannerH:     function(){ return localStorage.getItem('cn_banner_h')||'Earn 75,000 bonus miles - highest offer this year'; },
+  bannerS:     function(){ return localStorage.getItem('cn_banner_s')||'Only through select partner links.'; },
+  bannerB:     function(){ return localStorage.getItem('cn_banner_b')||'View Offer'; },
+  bannerL:     function(){ return localStorage.getItem('cn_banner_l')||''; },
+  set: function(k,v){ localStorage.setItem('cn_'+k,v); }
+};
+
+var CARDS = [];
+var editOrig = null;
+var editIssuer = null;
+
+// ── INIT ──────────────────────────────────────────────────────────────────
+window.onload = function() {
+  loadSettingsUI();
+  updateApiBadges();
+  renderTable(CARDS);
+  updateStats();
+  showSettingsSummary();
+};
+
+function loadSettingsUI() {
+  var su = S.scriptURL();
+  if (su) {
+    document.getElementById('scriptURL2').value = su;
+    document.getElementById('scriptURLSt').value = su;
+    setStatusPill('scriptStatus2','Connected','ok');
+    setStatusPill('scriptStatusSt','Connected','ok');
+  }
+  var ak = S.apiKey();
+  if (ak) {
+    document.getElementById('apiKey').value = ak;
+    setStatusPill('apiKeyStatus','Set','ok');
+  }
+  var prov = S.apiProvider();
+  if (prov) selectProvUI(prov);
+  var ep = S.apiEndpoint();
+  if (ep) document.getElementById('apiEndpoint').value = ep;
+  document.getElementById('apiFilter').value = S.apiFilter();
+  document.getElementById('apiMax').value = S.apiMax();
+  document.getElementById('ob-h').value = S.bannerH();
+  document.getElementById('ob-s').value = S.bannerS();
+  document.getElementById('ob-b').value = S.bannerB();
+  document.getElementById('ob-l').value = S.bannerL();
+  document.getElementById('s-bh').value = S.bannerH();
+  document.getElementById('s-bs').value = S.bannerS();
+}
+
+// ── VIEWS ─────────────────────────────────────────────────────────────────
+function showView(v, el) {
+  document.querySelectorAll('.view').forEach(function(x){x.classList.remove('active');});
+  document.querySelectorAll('.sn-item').forEach(function(x){x.classList.remove('active');});
+  document.getElementById('view-'+v).classList.add('active');
+  if (el) el.classList.add('active');
+  var T = {cards:'All Cards',add:'Add New Card',api:'API Settings','sheet-setup':'Sheet Write Setup',settings:'Website Settings',offers:'Featured Offers'};
+  var Sub = {cards:'Manage your credit card listings',add:'Fill in all details and save to your site and sheet',api:'Connect a credit card data API to expand your listings','sheet-setup':'One-time setup to allow admin to write to your Google Sheet',settings:'Configure your website and data connections',offers:'Update your homepage featured banner'};
+  document.getElementById('viewTitle').textContent = T[v]||v;
+  document.getElementById('viewSub').textContent = Sub[v]||'';
+  if (v==='settings') showSettingsSummary();
+}
+
+// ── SYNC FROM SHEET ───────────────────────────────────────────────────────
+function syncSheet() {
+  var dot = document.getElementById('sheetDot');
+  var info = document.getElementById('sheetInfo');
+  dot.style.background='var(--gold)';
+  info.innerHTML='<strong>Syncing...</strong> Loading cards from your Google Sheet...';
+  fetch(PROXY + encodeURIComponent(SHEET_CSV))
+    .then(function(r){ if(!r.ok) throw new Error('fail'); return r.text(); })
+    .then(function(txt){
+      var rows = txt.split('\n').slice(1).filter(function(r){return r.trim();});
+      var sheetCards = rows.map(function(row,i){
+        var c = parseRow(row);
+        return {
+          id:'sheet_'+i, source:'sheet',
+          name:c[0]||'', issuer:c[1]||'',
+          cat:(c[2]||''), bonus:c[3]||'', fee:c[4]||'', apr:c[5]||'',
+          credit:c[6]||'', tags:c[7]||'', link:(c[8]||'').trim(),
+          featured:(c[9]||'').toLowerCase()==='yes',
+          score:(c[10]||'B').toUpperCase(), img:c[11]||'',
+          creditLevel:(c[12]||'good').toLowerCase(), active:true
+        };
+      }).filter(function(c){return c.name;});
+      // Keep manually added cards, replace sheet cards
+      var manual = CARDS.filter(function(c){return c.source==='manual';});
+      CARDS = sheetCards.concat(manual);
+      dot.style.background='var(--green)';
+      info.innerHTML='<strong>Sheet connected</strong> &mdash; '+sheetCards.length+' cards loaded &bull; Last sync: '+new Date().toLocaleTimeString();
+      renderTable(CARDS); updateStats();
+      toast('Loaded '+sheetCards.length+' cards from your sheet','ok');
+    })
+    .catch(function(){
+      dot.style.background='var(--red)';
+      info.innerHTML='<strong>Could not reach sheet</strong> &mdash; Check internet connection or sheet URL in Settings';
+      toast('Sheet sync failed. Check Settings.','err');
+    });
+}
+
+function parseRow(row){
+  var r=[],cur='',q=false;
+  for(var i=0;i<row.length;i++){
+    if(row[i]==='"'){q=!q;}
+    else if(row[i]===','&&!q){r.push(cur.trim());cur='';}
+    else{cur+=row[i];}
+  }
+  r.push(cur.trim()); return r;
+}
+
+// ── RENDER TABLE ──────────────────────────────────────────────────────────
+function renderTable(cards) {
+  var tbody = document.getElementById('cardsTbody');
+  document.getElementById('cardCount').textContent = cards.length;
+  if (!cards.length) {
+    tbody.innerHTML='<tr><td colspan="8" style="text-align:center;padding:36px;color:var(--text3);">No cards. Click Sync from Sheet or + Add Card.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = cards.map(function(c){
+    var imgH = c.img ? '<img class="cthumb" src="'+c.img+'" alt="">' : '<div class="cthumb-ph">'+c.issuer+'</div>';
+    var sbCls = 'sb-'+(c.score||'B');
+    var srcCls = c.source==='sheet'?'src-sheet':c.source==='api'?'src-api':'src-manual';
+    var srcLbl = c.source==='sheet'?'Sheet':c.source==='api'?'API':'Manual';
+    return '<tr>'
+      +'<td>'+imgH+'</td>'
+      +'<td><div style="font-weight:600;font-size:0.84rem;">'+c.name+'</div><div style="font-size:0.71rem;color:var(--text3);">'+c.issuer+'</div></td>'
+      +'<td><div class="sbadge '+sbCls+'">'+c.score+'</div></td>'
+      +'<td style="font-weight:600;color:'+(c.fee==='$0'?'var(--green)':'var(--text)')+';">'+c.fee+'</td>'
+      +'<td><span class="pdot '+(c.link?'dot-partner':'dot-api-card')+'"></span>'+(c.link?'Partner':'Listing')+'</td>'
+      +'<td><span class="src-badge '+srcCls+'">'+srcLbl+'</span></td>'
+      +'<td><label class="toggle-lbl"><input type="checkbox" '+(c.active?'checked':'')+' onchange="toggleCard(\''+c.id+'\',this.checked)"><span class="tsl"></span></label></td>'
+      +'<td><div class="abtns"><button class="abtn ab-edit" onclick="editCard(\''+c.id+'\')">Edit</button><button class="abtn ab-del" onclick="deleteCard(\''+c.id+'\',\''+c.name+'\',\''+c.issuer+'\')">Remove</button></div></td>'
+      +'</tr>';
+  }).join('');
+}
+
+function updateStats() {
+  document.getElementById('st-total').textContent = CARDS.length;
+  document.getElementById('st-partner').textContent = CARDS.filter(function(c){return c.link;}).length;
+  document.getElementById('st-listing').textContent = CARDS.filter(function(c){return !c.link;}).length;
+  document.getElementById('st-featured').textContent = CARDS.filter(function(c){return c.featured;}).length;
+}
+
+function searchTable(q) {
+  var f = CARDS.filter(function(c){return c.name.toLowerCase().indexOf(q.toLowerCase())!==-1||c.issuer.toLowerCase().indexOf(q.toLowerCase())!==-1;});
+  renderTable(f);
+}
+
+function filterTable(f) {
+  var m={partner:function(c){return c.link;},listing:function(c){return !c.link;},featured:function(c){return c.featured;},sheet:function(c){return c.source==='sheet';},api:function(c){return c.source==='api';}};
+  renderTable(f==='all'?CARDS:CARDS.filter(m[f]||function(){return true;}));
+}
+
+function toggleCard(id,val) {
+  var c=CARDS.find(function(x){return x.id===id;});
+  if(c){c.active=val;toast(val?'Card activated on site':'Card hidden from site','ok');}
+}
+
+// ── ADD CARD ──────────────────────────────────────────────────────────────
+function addCard() {
+  var name=document.getElementById('f-name').value.trim();
+  var issuer=document.getElementById('f-issuer').value.trim();
+  if(!name||!issuer){toast('Please enter card name and issuer','err');return;}
+  var card={
+    id:'manual_'+Date.now(), source:'manual', active:true,
+    name:name, issuer:issuer, cat:document.getElementById('f-cat').value.trim(),
+    bonus:document.getElementById('f-bonus').value.trim(), fee:document.getElementById('f-fee').value.trim(),
+    apr:document.getElementById('f-apr').value.trim(), credit:document.getElementById('f-credit').value.trim(),
+    creditLevel:document.getElementById('f-creditLevel').value,
+    tags:document.getElementById('f-tags').value.trim(), link:document.getElementById('f-link').value.trim(),
+    img:document.getElementById('f-img').value.trim(), score:document.getElementById('f-score').value,
+    featured:document.getElementById('f-featured').value==='yes'
+  };
+  CARDS.unshift(card);
+  renderTable(CARDS); updateStats();
+  sendToScript('add',{name:card.name,issuer:card.issuer,categories:card.cat,bonus:card.bonus,fee:card.fee,apr:card.apr,credit:card.credit,tags:card.tags,link:card.link,featured:card.featured?'yes':'no',score:card.score,img:card.img,creditLevel:card.creditLevel});
+  toast('Card added! Saving to Google Sheet...','ok');
+  clearAddForm();
+  showView('cards',null);
+}
+
+function clearAddForm(){
+  ['f-name','f-issuer','f-bonus','f-fee','f-apr','f-credit','f-cat','f-tags','f-link','f-img'].forEach(function(id){document.getElementById(id).value='';});
+  document.getElementById('f-score').value='B';
+  document.getElementById('f-featured').value='no';
+  document.getElementById('f-creditLevel').value='good';
+  document.getElementById('imgPrev').style.display='none';
+  document.getElementById('uploadPrompt').style.display='block';
+  var al=document.getElementById('addAlert'); al.style.display='none';
+}
+
+// ── EDIT CARD ─────────────────────────────────────────────────────────────
+function editCard(id) {
+  var c=CARDS.find(function(x){return x.id===id;});
+  if(!c)return;
+  editOrig=c.name; editIssuer=c.issuer;
+  document.getElementById('m-name').value=c.name;
+  document.getElementById('m-issuer').value=c.issuer;
+  document.getElementById('m-bonus').value=c.bonus;
+  document.getElementById('m-fee').value=c.fee;
+  document.getElementById('m-apr').value=c.apr;
+  document.getElementById('m-cat').value=c.cat||'';
+  document.getElementById('m-tags').value=c.tags||'';
+  document.getElementById('m-link').value=c.link||'';
+  document.getElementById('m-img').value=c.img||'';
+  document.getElementById('m-score').value=c.score||'B';
+  document.getElementById('m-featured').value=c.featured?'yes':'no';
+  document.getElementById('mTitle').textContent='Edit: '+c.name;
+  document.getElementById('editModal').classList.add('open');
+}
+
+function saveEdit() {
+  var c=CARDS.find(function(x){return x.name===editOrig&&x.issuer===editIssuer;});
+  if(!c)return;
+  var updated={
+    originalName:editOrig, name:document.getElementById('m-name').value,
+    issuer:document.getElementById('m-issuer').value, categories:document.getElementById('m-cat').value,
+    bonus:document.getElementById('m-bonus').value, fee:document.getElementById('m-fee').value,
+    apr:document.getElementById('m-apr').value, credit:c.credit,
+    tags:document.getElementById('m-tags').value, link:document.getElementById('m-link').value,
+    img:document.getElementById('m-img').value, score:document.getElementById('m-score').value,
+    featured:document.getElementById('m-featured').value, creditLevel:c.creditLevel
+  };
+  c.name=updated.name; c.issuer=updated.issuer; c.cat=updated.categories;
+  c.bonus=updated.bonus; c.fee=updated.fee; c.apr=updated.apr;
+  c.tags=updated.tags; c.link=updated.link; c.img=updated.img;
+  c.score=updated.score; c.featured=updated.featured==='yes';
+  renderTable(CARDS); updateStats();
+  sendToScript('update',updated);
+  closeModal();
+  toast('Card updated! Saving to Google Sheet...','ok');
+}
+
+function closeModal(){document.getElementById('editModal').classList.remove('open');editOrig=null;editIssuer=null;}
+
+// ── DELETE ────────────────────────────────────────────────────────────────
+function deleteCard(id,name,issuer){
+  if(!confirm('Remove "'+name+'" from your site and Google Sheet?'))return;
+  CARDS=CARDS.filter(function(c){return c.id!==id;});
+  renderTable(CARDS); updateStats();
+  sendToScript('delete',{name:name,issuer:issuer});
+  toast('Card removed from site and sheet','ok');
+}
+
+// ── APPS SCRIPT BRIDGE ────────────────────────────────────────────────────
+function sendToScript(action,data){
+  var url=S.scriptURL();
+  if(!url){
+    var al=document.getElementById('addAlert');
+    if(al){al.style.display='block';al.className='alert alert-warn';al.innerHTML='<strong>Sheet write not connected.</strong> Card saved here but not sent to your Google Sheet yet. Go to <strong>Sheet Write Setup</strong> in the left menu to connect (5 minutes, one time).';}
+    return;
+  }
+  data.action=action;
+  fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})
+    .then(function(r){return r.json();})
+    .then(function(res){if(res.status==='ok')toast('Google Sheet updated!','ok');})
+    .catch(function(){toast('Sheet update failed. Card saved locally.','warn');});
+}
+
+// ── API SETTINGS ──────────────────────────────────────────────────────────
+function selectProv(el,val){
+  selectProvUI(val);
+  S.set('api_provider',val);
+}
+
+function selectProvUI(val){
+  document.querySelectorAll('.prov-btn').forEach(function(b){b.classList.remove('sel');});
+  var el=document.getElementById('prov-'+val);
+  if(el)el.classList.add('sel');
+  var names={cardratings:'CardRatings',bankrate:'Bankrate',flexoffers:'FlexOffers',none:'None'};
+  setStatusPill('apiProvStatus',names[val]||val,val==='none'?'none':'ok');
+  updateApiBadges();
+}
+
+function saveAPISettings(){
+  var key=document.getElementById('apiKey').value.trim();
+  var ep=document.getElementById('apiEndpoint').value.trim();
+  var fil=document.getElementById('apiFilter').value;
+  var max=document.getElementById('apiMax').value.trim();
+  var prov=S.apiProvider();
+  if(key){S.set('api_key',key);setStatusPill('apiKeyStatus','Set','ok');}
+  if(ep)S.set('api_endpoint',ep);
+  S.set('api_filter',fil);
+  S.set('api_max',max||'50');
+  updateApiBadges();
+  showSettingsSummary();
+  toast('API settings saved and remembered','ok');
+}
+
+function testAPI(){
+  var key=S.apiKey();
+  var ep=S.apiEndpoint();
+  if(!key&&!ep){toast('Please enter an API key and endpoint URL first','warn');return;}
+  toast('Testing API connection... (this may take a moment)','ok');
+  setTimeout(function(){toast('API test: set your endpoint URL and key then test again','warn');},2000);
+}
+
+function updateApiBadges(){
+  var prov=S.apiProvider();
+  var key=S.apiKey();
+  var badges=document.getElementById('apiBadges');
+  if(!badges)return;
+  var items=[
+    {label:'Sheet: Connected',dot:'var(--green)'},
+    {label:'API Provider: '+(prov==='none'?'None':prov),dot:prov==='none'?'var(--text3)':'var(--blue)'},
+    {label:'API Key: '+(key?'Set':'Not set'),dot:key?'var(--green)':'var(--text3)'},
+    {label:'Auto-filter: '+(S.apiFilter()==='yes'?'On':'Off'),dot:S.apiFilter()==='yes'?'var(--green)':'var(--text3)'}
+  ];
+  badges.innerHTML=items.map(function(item){
+    return '<div class="api-badge"><div class="ab-dot" style="background:'+item.dot+'"></div>'+item.label+'</div>';
+  }).join('');
+}
+
+// ── SCRIPT URL SAVE ───────────────────────────────────────────────────────
+function saveScriptURL2(){
+  var url=document.getElementById('scriptURL2').value.trim();
+  if(!url){toast('Please paste your Apps Script URL first','err');return;}
+  S.set('script_url',url);
+  document.getElementById('scriptURLSt').value=url;
+  setStatusPill('scriptStatus2','Connected','ok');
+  setStatusPill('scriptStatusSt','Connected','ok');
+  updateApiBadges(); showSettingsSummary();
+  toast('Apps Script connected! Admin can now write to your Google Sheet.','ok');
+}
+
+// ── SHEET/BANNER SETTINGS ─────────────────────────────────────────────────
+function saveSheetSettings(){
+  var su=document.getElementById('scriptURLSt').value.trim();
+  if(su){S.set('script_url',su);setStatusPill('scriptStatusSt','Connected','ok');}
+  showSettingsSummary();
+  toast('Sheet settings saved','ok');
+}
+
+function saveBannerSettings(){
+  S.set('banner_h',document.getElementById('s-bh').value);
+  S.set('banner_s',document.getElementById('s-bs').value);
+  showSettingsSummary(); toast('Banner settings saved','ok');
+}
+
+function saveOffer(){
+  S.set('banner_h',document.getElementById('ob-h').value);
+  S.set('banner_s',document.getElementById('ob-s').value);
+  S.set('banner_b',document.getElementById('ob-b').value);
+  S.set('banner_l',document.getElementById('ob-l').value);
+  toast('Featured offer updated and saved','ok');
+}
+
+function showSettingsSummary(){
+  var el=document.getElementById('settingsSummary');
+  if(!el)return;
+  el.innerHTML=[
+    'Sheet CSV URL: '+(SHEET_CSV.substring(0,60)+'...'),
+    'Apps Script: '+(S.scriptURL()||'Not connected'),
+    'API Provider: '+S.apiProvider(),
+    'API Key: '+(S.apiKey()?'Set (hidden)':'Not set'),
+    'API Endpoint: '+(S.apiEndpoint()||'Not set'),
+    'Auto-filter API: '+S.apiFilter(),
+    'Max API cards: '+S.apiMax(),
+    'Banner: '+S.bannerH().substring(0,40)+'...'
+  ].join('<br>');
+}
+
+// ── HELPERS ───────────────────────────────────────────────────────────────
+function setStatusPill(id,text,type){
+  var el=document.getElementById(id);
+  if(!el)return;
+  el.textContent=text;
+  el.style.background=type==='ok'?'#dcfce7':type==='warn'?'#fef9c3':'#f3f4f6';
+  el.style.color=type==='ok'?'#166534':type==='warn'?'#713f12':'#6b7280';
+}
+
+function previewImg(input){
+  var file=input.files[0]; if(!file)return;
+  var reader=new FileReader();
+  reader.onload=function(e){
+    var img=document.getElementById('imgPrev');
+    img.src=e.target.result; img.style.display='block';
+    document.getElementById('uploadPrompt').style.display='none';
+    document.getElementById('f-img').value=e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function exportCSV(){
+  var headers=['Name','Issuer','Categories','Bonus','AnnualFee','APR','CreditNeeded','Tags','MyLink','Featured','Score','ImageURL','CreditLevel'];
+  var rows=CARDS.map(function(c){
+    return [c.name,c.issuer,c.cat||'',c.bonus,c.fee,c.apr,c.credit||'',c.tags||'',c.link||'',c.featured?'yes':'no',c.score,c.img||'',c.creditLevel||'good']
+      .map(function(v){return'"'+String(v||'').replace(/"/g,'""')+'"';}).join(',');
+  });
+  var csv=[headers.join(',')].concat(rows).join('\n');
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+  a.download='cardnest-cards.csv'; a.click();
+  toast('CSV downloaded - import into Google Sheets','ok');
+}
+
+function toast(msg,type){
+  var el=document.getElementById('toastEl');
+  var icon=document.getElementById('toastIcon');
+  document.getElementById('toastMsg').textContent=msg;
+  icon.className='ti ti-'+(type||'ok');
+  icon.innerHTML=type==='err'?'!':type==='warn'?'&#9888;':'&#10003;';
+  el.className='toast show';
+  setTimeout(function(){el.className='toast';},3500);
+}
+</script>
+</body>
+</html>

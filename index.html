@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CardNest — Find Your Perfect Credit Card</title>
+<meta name="description" content="Compare 200+ credit cards. Cash back, travel rewards, build credit, business cards and more. Find your perfect match.">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,800;1,700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════════
+   CARDNEST v4 — PREMIUM DARK THEME
+═══════════════════════════════════════════════ */
+:root {
+  --bg: #050d1a;
+  --surface: #0a1628;
+  --surface2: #0f1f38;
+  --surface3: #162740;
+  --border: rgba(255,255,255,0.07);
+  --border2: rgba(255,255,255,0.12);
+  --navy: #0d1f3c;
+  --blue: #2563eb;
+  --blue2: #3b82f6;
+  --teal: #00c2a8;
+  --teal2: #00d9bc;
+  --gold: #f59e0b;
+  --gold2: #fbbf24;
+  --text: #f1f5f9;
+  --text2: #94a3b8;
+  --text3: #64748b;
+  --green: #10b981;
+  --red: #ef4444;
+  --radius: 20px;
+  --radius-sm: 12px;
+  --glow-teal: 0 0 40px rgba(0,194,168,0.15);
+  --glow-gold: 0 0 40px rgba(245,158,11,0.2);
+  --card-shadow: 0 8px 32px rgba(0,0,0,0.4);
+  --card-shadow-hover: 0 20px 60px rgba(0,0,0,0.6);
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body { font-family:'Inter',sans-serif; background:var(--bg); color:var(--text); min-height:100vh; overflow-x:hidden; }
+
+/* ── NOISE TEXTURE OVERLAY ── */
+body::before {
+  content:''; position:fixed; inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+  pointer-events:none; z-index:0; opacity:0.4;
+}
+
+/* ── TOPBAR ── */
+.topbar {
+  background:rgba(5,13,26,0.8); backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+  padding:8px 5%; display:flex; justify-content:space-between; align-items:center;
+  font-size:0.75rem; color:var(--text3); position:relative; z-index:100;
+}
+.topbar a { color:var(--teal); text-decoration:none; }
+.topbar-badge {
+  background:linear-gradient(135deg,var(--teal),var(--blue));
+  color:#fff; font-size:0.65rem; font-weight:700; padding:2px 8px;
+  border-radius:100px; letter-spacing:0.5px; text-transform:uppercase;
+}
+
+/* ── HEADER ── */
+header {
+  background:rgba(5,13,26,0.85); backdrop-filter:blur(24px);
+  border-bottom:1px solid var(--border);
+  padding:0 5%; display:flex; align-items:center; justify-content:space-between;
+  height:70px; position:sticky; top:0; z-index:200;
+}
+.logo {
+  font-family:'Playfair Display',serif; font-size:1.6rem; font-weight:800;
+  color:var(--text); text-decoration:none; display:flex; align-items:center; gap:10px;
+}
+.logo-mark {
+  width:34px; height:34px; border-radius:9px;
+  background:linear-gradient(135deg,var(--teal),var(--blue));
+  display:flex; align-items:center; justify-content:center;
+  font-size:0.8rem; font-weight:900; color:#fff; letter-spacing:-1px;
+  box-shadow:0 4px 16px rgba(0,194,168,0.3);
+}
+.logo-text { color:var(--text); }
+.logo-text span { color:var(--teal); }
+
+nav { display:flex; gap:4px; align-items:center; }
+nav a {
+  color:var(--text2); text-decoration:none; font-size:0.84rem; font-weight:500;
+  padding:6px 12px; border-radius:8px; transition:all 0.2s; white-space:nowrap;
+}
+nav a:hover { color:var(--text); background:var(--surface2); }
+nav a.active { color:var(--teal); font-weight:600; }
+.nav-cta {
+  background:linear-gradient(135deg,var(--teal),var(--blue)) !important;
+  color:#fff !important; border-radius:9px !important; font-weight:600 !important;
+  box-shadow:0 4px 14px rgba(0,194,168,0.25) !important;
+  transition:all 0.2s !important;
+}
+.nav-cta:hover { transform:translateY(-1px) !important; box-shadow:0 6px 20px rgba(0,194,168,0.35) !important; }
+
+/* ── FILTER BAR ── */
+.filter-bar {
+  background:var(--surface); border-bottom:1px solid var(--border);
+  display:flex; overflow-x:auto; padding:0 5%; position:relative; z-index:10;
+}
+.filter-bar::-webkit-scrollbar { display:none; }
+.fb-link {
+  padding:14px 18px; font-size:0.83rem; font-weight:500; color:var(--text2);
+  text-decoration:none; border-bottom:2px solid transparent;
+  white-space:nowrap; transition:all 0.2s; display:block;
+}
+.fb-link:hover { color:var(--teal); }
+.fb-link.active { color:var(--teal); border-bottom-color:var(--teal); font-weight:600; }
+
+/* ── HERO ── */
+.hero {
+  position:relative; min-height:92vh; display:flex; align-items:center;
+  overflow:hidden; padding:0 5%;
+}
+
+/* Animated gradient orbs */
+.hero-orb {
+  position:absolute; border-radius:50%; filter:blur(80px); pointer-events:none;
+  animation:orbFloat 8s ease-in-out infinite;
+}
+.orb1 { width:600px; height:600px; background:radial-gradient(circle,rgba(0,194,168,0.12),transparent 70%); top:-100px; right:-100px; animation-delay:0s; }
+.orb2 { width:500px; height:500px; background:radial-gradient(circle,rgba(37,99,235,0.1),transparent 70%); bottom:-100px; left:-50px; animation-delay:-3s; }
+.orb3 { width:300px; height:300px; background:radial-gradient(circle,rgba(245,158,11,0.08),transparent 70%); top:50%; left:40%; animation-delay:-5s; }
+
+@keyframes orbFloat {
+  0%,100% { transform:translate(0,0) scale(1); }
+  33% { transform:translate(30px,-20px) scale(1.05); }
+  66% { transform:translate(-20px,15px) scale(0.95); }
+}
+
+.hero-grid { display:grid; grid-template-columns:1fr 1fr; gap:80px; align-items:center; max-width:1300px; margin:0 auto; width:100%; position:relative; z-index:1; }
+
+.hero-eyebrow {
+  display:inline-flex; align-items:center; gap:8px;
+  background:rgba(0,194,168,0.08); border:1px solid rgba(0,194,168,0.2);
+  color:var(--teal); font-size:0.72rem; font-weight:700; letter-spacing:2px;
+  text-transform:uppercase; padding:6px 14px; border-radius:100px; margin-bottom:24px;
+}
+.eyebrow-dot { width:6px; height:6px; border-radius:50%; background:var(--teal); animation:pulse 2s ease infinite; }
+@keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:0.3;} }
+
+.hero h1 {
+  font-family:'Playfair Display',serif; font-size:clamp(2.4rem,4.5vw,3.8rem);
+  color:var(--text); line-height:1.12; font-weight:800; margin-bottom:20px;
+}
+.hero h1 em { color:var(--teal); font-style:italic; }
+.hero-sub {
+  color:var(--text2); font-size:1rem; line-height:1.78; margin-bottom:36px; max-width:480px;
+}
+
+/* Live counter */
+.hero-live-counter {
+  display:inline-flex; align-items:center; gap:10px;
+  background:var(--surface2); border:1px solid var(--border2);
+  border-radius:12px; padding:10px 16px; margin-bottom:28px;
+  font-size:0.82rem; color:var(--text2);
+}
+.counter-num { font-family:'Playfair Display',serif; font-size:1.1rem; font-weight:700; color:var(--teal); }
+.live-dot { width:7px; height:7px; border-radius:50%; background:var(--green); animation:livePulse 1.5s ease infinite; }
+@keyframes livePulse { 0%,100%{opacity:1;transform:scale(1);} 50%{opacity:0.5;transform:scale(0.8);} }
+
+/* Search */
+.hero-search {
+  display:flex; gap:0; max-width:500px;
+  background:var(--surface2); border:1px solid var(--border2); border-radius:14px;
+  overflow:hidden; box-shadow:0 8px 32px rgba(0,0,0,0.3);
+  margin-bottom:36px;
+}
+.hero-search input {
+  flex:1; background:transparent; border:none; outline:none;
+  color:var(--text); font-family:'Inter',sans-serif; font-size:0.95rem;
+  padding:15px 18px;
+}
+.hero-search input::placeholder { color:var(--text3); }
+.hero-search button {
+  background:linear-gradient(135deg,var(--teal),var(--blue));
+  color:#fff; border:none; padding:15px 24px; font-weight:700; font-size:0.88rem;
+  cursor:pointer; font-family:'Inter',sans-serif; transition:opacity 0.2s; white-space:nowrap;
+}
+.hero-search button:hover { opacity:0.9; }
+
+/* Stats row */
+.hero-stats { display:flex; gap:28px; }
+.hstat { }
+.hstat-num { font-family:'Playfair Display',serif; font-size:1.8rem; color:var(--text); font-weight:700; }
+.hstat-lbl { font-size:0.72rem; color:var(--text3); text-transform:uppercase; letter-spacing:1px; margin-top:2px; }
+
+/* ── FLOATING CARDS VISUAL ── */
+.cards-visual { position:relative; height:500px; }
+.float-card {
+  position:absolute; border-radius:18px; width:260px; height:162px;
+  padding:20px; display:flex; flex-direction:column; justify-content:space-between;
+  box-shadow:0 20px 60px rgba(0,0,0,0.5);
+  animation:cardFloat 6s ease-in-out infinite;
+}
+.float-card:nth-child(1) {
+  background:linear-gradient(135deg,#1e3a5f,#0d2b45);
+  border:1px solid rgba(255,255,255,0.1);
+  top:40px; left:60px; animation-delay:0s; z-index:3;
+}
+.float-card:nth-child(2) {
+  background:linear-gradient(135deg,#1a1a2e,#16213e);
+  border:1px solid rgba(255,255,255,0.08);
+  top:160px; left:10px; transform:rotate(-6deg); animation-delay:-2s; z-index:2;
+}
+.float-card:nth-child(3) {
+  background:linear-gradient(135deg,#0d3d2d,#0a2d1f);
+  border:1px solid rgba(0,194,168,0.15);
+  top:80px; left:120px; transform:rotate(4deg); animation-delay:-4s; z-index:1;
+}
+@keyframes cardFloat {
+  0%,100% { transform:translateY(0) rotate(var(--rot,0deg)); }
+  50% { transform:translateY(-12px) rotate(var(--rot,0deg)); }
+}
+.float-card:nth-child(1) { --rot:0deg; }
+.float-card:nth-child(2) { --rot:-6deg; }
+.float-card:nth-child(3) { --rot:4deg; }
+
+.fc-chip { width:32px; height:22px; border-radius:4px; background:linear-gradient(135deg,#f59e0b,#fcd34d); }
+.fc-bottom { display:flex; justify-content:space-between; align-items:flex-end; }
+.fc-num { font-size:0.65rem; color:rgba(255,255,255,0.4); letter-spacing:2px; }
+.fc-name { font-weight:700; font-size:0.82rem; color:#fff; }
+.fc-brand { font-family:'Playfair Display',serif; font-size:0.7rem; color:rgba(255,255,255,0.3); }
+.fc-glow { position:absolute; inset:0; border-radius:18px; }
+.float-card:nth-child(1) .fc-glow { box-shadow:inset 0 0 40px rgba(0,194,168,0.05); }
+
+/* Floating tags */
+.float-tag {
+  position:absolute; background:var(--surface2); border:1px solid var(--border2);
+  border-radius:100px; padding:6px 12px; font-size:0.73rem; font-weight:600;
+  color:var(--text2); backdrop-filter:blur(10px); animation:tagFloat 8s ease-in-out infinite;
+  white-space:nowrap;
+}
+.float-tag:nth-child(4) { top:10px; right:20px; animation-delay:-1s; }
+.float-tag:nth-child(5) { top:240px; right:0; animation-delay:-3s; }
+.float-tag:nth-child(6) { bottom:80px; left:30px; animation-delay:-5s; }
+@keyframes tagFloat {
+  0%,100%{transform:translateY(0);} 50%{transform:translateY(-8px);}
+}
+
+/* ── PAGE WRAP ── */
+.page-wrap { max-width:1300px; margin:0 auto; padding:40px 5%; position:relative; z-index:1; }
+.two-col { display:grid; grid-template-columns:1fr 280px; gap:28px; align-items:start; }
+
+/* ── SECTION HEADING ── */
+.sec-head { margin-bottom:28px; }
+.sec-eyebrow { font-size:0.7rem; font-weight:700; letter-spacing:2px; text-transform:uppercase; color:var(--teal); margin-bottom:8px; }
+.sec-title { font-family:'Playfair Display',serif; font-size:1.8rem; color:var(--text); font-weight:700; }
+.sec-sub { color:var(--text2); font-size:0.88rem; margin-top:5px; }
+
+/* ── CATEGORY GRID ── */
+.cat-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-bottom:48px; }
+.cat-card {
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:var(--radius-sm); padding:22px;
+  text-decoration:none; display:block; transition:all 0.25s;
+  position:relative; overflow:hidden;
+}
+.cat-card::before {
+  content:''; position:absolute; top:0; left:0; right:0; height:2px;
+  background:var(--cat-color, var(--teal)); opacity:0; transition:opacity 0.25s;
+}
+.cat-card:hover { background:var(--surface2); border-color:var(--border2); transform:translateY(-3px); box-shadow:var(--card-shadow); }
+.cat-card:hover::before { opacity:1; }
+.cat-icon-wrap { width:40px; height:40px; border-radius:10px; background:rgba(255,255,255,0.04); border:1px solid var(--border); display:flex; align-items:center; justify-content:center; margin-bottom:12px; }
+.cat-icon-wrap svg { width:18px; height:18px; fill:none; stroke:var(--teal); stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+.cat-title { font-weight:700; font-size:0.92rem; color:var(--text); margin-bottom:4px; }
+.cat-desc { font-size:0.76rem; color:var(--text3); line-height:1.55; }
+.cat-arrow { font-size:0.72rem; font-weight:700; color:var(--teal); margin-top:10px; display:block; }
+
+/* ── FEATURED BANNER ── */
+.feat-banner {
+  background:linear-gradient(120deg,var(--surface2) 0%,rgba(0,194,168,0.05) 100%);
+  border:1px solid rgba(0,194,168,0.15); border-radius:var(--radius);
+  padding:28px 32px; margin-bottom:24px;
+  display:flex; align-items:center; justify-content:space-between; gap:20px;
+  position:relative; overflow:hidden;
+}
+.feat-banner::before {
+  content:''; position:absolute; top:-50%; left:-10%;
+  width:300px; height:300px; border-radius:50%;
+  background:radial-gradient(circle,rgba(0,194,168,0.08),transparent 70%);
+  pointer-events:none;
+}
+.fb-eye { font-size:0.68rem; font-weight:700; letter-spacing:2px; text-transform:uppercase; color:var(--teal); margin-bottom:6px; }
+.fb-title { font-family:'Playfair Display',serif; font-size:1.3rem; color:var(--text); font-weight:700; max-width:360px; line-height:1.3; }
+.fb-sub { color:var(--text3); font-size:0.8rem; margin-top:5px; }
+.fb-btn {
+  background:linear-gradient(135deg,var(--gold),#d97706);
+  color:#fff; padding:11px 26px; border-radius:10px; font-weight:700;
+  font-size:0.85rem; text-decoration:none; white-space:nowrap;
+  transition:all 0.2s; flex-shrink:0; box-shadow:0 4px 16px rgba(245,158,11,0.25);
+}
+.fb-btn:hover { transform:translateY(-1px); box-shadow:0 6px 24px rgba(245,158,11,0.35); }
+
+/* ── RESULTS BAR ── */
+.results-bar { display:flex; align-items:center; justify-content:space-between; margin-bottom:18px; }
+.results-count { font-size:0.84rem; color:var(--text2); }
+.results-count strong { color:var(--text); }
+.sort-sel {
+  padding:7px 12px; background:var(--surface2); border:1px solid var(--border);
+  border-radius:8px; color:var(--text2); font-family:'Inter',sans-serif;
+  font-size:0.82rem; outline:none; cursor:pointer;
+}
+.sort-sel:focus { border-color:var(--teal); }
+
+/* ── CARDS LIST ── */
+.cards-list { display:flex; flex-direction:column; gap:14px; }
+
+/* ── CC CARD (main card component) ── */
+.cc-card {
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:var(--radius); overflow:hidden;
+  display:grid; grid-template-columns:180px 1fr 160px;
+  transition:all 0.25s; position:relative;
+  box-shadow:0 2px 12px rgba(0,0,0,0.2);
+}
+.cc-card:hover { border-color:var(--border2); box-shadow:var(--card-shadow-hover); transform:translateY(-2px); }
+.cc-card.is-partner { border-color:rgba(245,158,11,0.25); }
+.cc-card.is-partner:hover { border-color:rgba(245,158,11,0.4); box-shadow:0 20px 60px rgba(0,0,0,0.5),0 0 0 1px rgba(245,158,11,0.2); }
+
+/* Partner ribbon */
+.partner-ribbon {
+  position:absolute; top:0; right:0;
+  background:linear-gradient(135deg,var(--gold),#d97706);
+  color:#fff; font-size:0.62rem; font-weight:800; padding:4px 12px 4px 10px;
+  border-radius:0 var(--radius) 0 10px; text-transform:uppercase; letter-spacing:0.5px; z-index:2;
+}
+
+/* Card image panel */
+.cc-img {
+  background:linear-gradient(145deg,var(--surface2),var(--surface3));
+  display:flex; align-items:center; justify-content:center;
+  padding:20px; position:relative; min-height:160px;
+}
+.cc-img img { width:140px; height:88px; object-fit:cover; border-radius:10px; box-shadow:0 8px 24px rgba(0,0,0,0.5); }
+.cc-img-ph {
+  width:140px; height:88px; border-radius:10px;
+  background:linear-gradient(135deg,#1e3a6e,#0d9488);
+  display:flex; flex-direction:column; justify-content:space-between; padding:12px;
+  box-shadow:0 8px 24px rgba(0,0,0,0.5);
+}
+.ph-chip { width:26px; height:19px; border-radius:3px; background:linear-gradient(135deg,#f59e0b,#fcd34d); }
+.ph-dots { color:rgba(255,255,255,0.3); font-size:0.56rem; letter-spacing:2px; }
+.ph-name { color:rgba(255,255,255,0.5); font-size:0.6rem; font-weight:600; }
+.cc-badge {
+  position:absolute; top:9px; left:9px;
+  font-size:0.62rem; font-weight:700; padding:3px 8px;
+  border-radius:100px; text-transform:uppercase; letter-spacing:0.3px;
+}
+.badge-p { background:rgba(245,158,11,0.15); color:var(--gold); border:1px solid rgba(245,158,11,0.3); }
+.badge-l { background:rgba(255,255,255,0.05); color:var(--text3); border:1px solid var(--border); }
+
+/* Card info */
+.cc-info { padding:20px 22px; display:flex; flex-direction:column; gap:12px; justify-content:space-between; }
+.cc-top-row { display:flex; align-items:flex-start; justify-content:space-between; gap:10px; }
+.cc-name { font-family:'Playfair Display',serif; font-size:1.05rem; color:var(--text); font-weight:700; line-height:1.28; }
+.cc-issuer { font-size:0.74rem; color:var(--text3); margin-top:2px; font-weight:500; }
+
+/* Score ring */
+.score-wrap { text-align:center; flex-shrink:0; }
+.score-ring { width:44px; height:44px; position:relative; }
+.score-ring svg { width:44px; height:44px; transform:rotate(-90deg); }
+.score-ring circle { fill:none; stroke-width:3; }
+.score-bg { stroke:var(--surface3); }
+.score-fill-A { stroke:#10b981; stroke-dasharray:113; stroke-dashoffset:0; transition:stroke-dashoffset 1s ease; }
+.score-fill-B { stroke:#3b82f6; stroke-dasharray:113; stroke-dashoffset:20; }
+.score-fill-C { stroke:#f59e0b; stroke-dasharray:113; stroke-dashoffset:40; }
+.score-letter { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:0.88rem; font-weight:800; }
+.score-A { color:#10b981; } .score-B { color:#3b82f6; } .score-C { color:#f59e0b; }
+.score-lbl { font-size:0.62rem; color:var(--text3); font-weight:600; text-transform:uppercase; letter-spacing:0.5px; margin-top:3px; }
+
+/* Bonus highlight */
+.cc-bonus {
+  background:rgba(0,194,168,0.04); border-left:2px solid var(--teal);
+  padding:8px 12px; border-radius:0 8px 8px 0;
+}
+.cc-bonus-lbl { font-size:0.63rem; font-weight:700; text-transform:uppercase; letter-spacing:0.8px; color:var(--teal); margin-bottom:2px; }
+.cc-bonus-val { font-size:0.84rem; color:var(--text); font-weight:600; line-height:1.35; }
+
+/* Metrics */
+.cc-metrics { display:grid; grid-template-columns:1fr 1fr 1fr; border:1px solid var(--border); border-radius:10px; overflow:hidden; }
+.cc-metric { padding:8px 10px; border-right:1px solid var(--border); }
+.cc-metric:last-child { border-right:none; }
+.cc-metric-lbl { font-size:0.62rem; color:var(--text3); text-transform:uppercase; letter-spacing:0.4px; font-weight:600; margin-bottom:2px; }
+.cc-metric-val { font-size:0.82rem; font-weight:700; color:var(--text); }
+.val-g { color:var(--green); }
+
+/* Tags */
+.cc-tags { display:flex; flex-wrap:wrap; gap:5px; }
+.cc-tag { background:rgba(255,255,255,0.04); border:1px solid var(--border); color:var(--text2); font-size:0.68rem; font-weight:600; padding:3px 8px; border-radius:100px; }
+
+/* CTA panel */
+.cc-cta { padding:20px 16px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; border-left:1px solid var(--border); }
+.cta-rec { font-size:0.64rem; font-weight:800; text-transform:uppercase; letter-spacing:0.5px; color:var(--gold); margin-bottom:-4px; }
+.apply-btn {
+  display:block; width:100%; text-align:center; padding:11px 10px;
+  border-radius:9px; font-weight:700; font-size:0.84rem; text-decoration:none;
+  transition:all 0.2s; border:none; cursor:pointer; font-family:'Inter',sans-serif;
+}
+.btn-p {
+  background:linear-gradient(135deg,var(--gold),#d97706);
+  color:#fff; box-shadow:0 4px 16px rgba(245,158,11,0.25);
+}
+.btn-p:hover { transform:scale(1.02); box-shadow:0 6px 22px rgba(245,158,11,0.35); }
+.btn-l { background:var(--surface2); color:var(--text2); border:1px solid var(--border); }
+.btn-l:hover { background:var(--surface3); color:var(--text); }
+.cta-note { font-size:0.65rem; color:var(--text3); text-align:center; line-height:1.55; }
+
+/* Credit pills */
+.cr-pill { display:inline-block; font-size:0.67rem; font-weight:600; padding:3px 9px; border-radius:100px; }
+.cr-excellent { background:rgba(16,185,129,0.1); color:#10b981; border:1px solid rgba(16,185,129,0.2); }
+.cr-good { background:rgba(59,130,246,0.1); color:#60a5fa; border:1px solid rgba(59,130,246,0.2); }
+.cr-fair { background:rgba(245,158,11,0.1); color:#fbbf24; border:1px solid rgba(245,158,11,0.2); }
+.cr-any { background:rgba(255,255,255,0.04); color:var(--text2); border:1px solid var(--border); }
+
+/* ── SIDEBAR ── */
+.sidebar { display:flex; flex-direction:column; gap:16px; }
+.widget { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-sm); padding:20px; }
+.widget-title { font-family:'Playfair Display',serif; font-size:0.92rem; color:var(--text); font-weight:700; margin-bottom:14px; padding-bottom:10px; border-bottom:1px solid var(--border); }
+.pick-row { display:flex; align-items:center; gap:9px; padding:7px 6px; border-radius:8px; transition:background 0.15s; cursor:pointer; }
+.pick-row:hover { background:var(--surface2); }
+.pick-n { width:20px; height:20px; border-radius:50%; background:rgba(0,194,168,0.15); color:var(--teal); font-size:0.65rem; font-weight:700; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.pick-name { font-size:0.79rem; font-weight:600; color:var(--text); line-height:1.3; }
+.pick-sub { font-size:0.69rem; color:var(--text3); }
+.f-lbl { font-size:0.68rem; font-weight:700; text-transform:uppercase; letter-spacing:1px; color:var(--text3); margin:12px 0 7px; }
+.f-lbl:first-child { margin-top:0; }
+.f-opt { display:flex; align-items:center; gap:7px; font-size:0.82rem; color:var(--text2); cursor:pointer; padding:3px 0; }
+.f-opt input { accent-color:var(--teal); width:14px; height:14px; cursor:pointer; }
+.f-opt:hover { color:var(--text); }
+.disc-widget { background:rgba(245,158,11,0.04) !important; border-color:rgba(245,158,11,0.15) !important; }
+.disc-text { font-size:0.73rem; color:var(--text2); line-height:1.62; }
+.disc-text a { color:var(--teal); }
+
+/* ── TIPS STRIP ── */
+.tips-strip { background:var(--surface); border-top:1px solid var(--border); border-bottom:1px solid var(--border); padding:56px 5%; margin-top:48px; }
+.tips-inner { max-width:1300px; margin:0 auto; }
+.tips-head { display:flex; align-items:flex-end; justify-content:space-between; margin-bottom:24px; }
+.tips-head h2 { font-family:'Playfair Display',serif; font-size:1.6rem; color:var(--text); font-weight:800; }
+.tips-head a { color:var(--teal); font-size:0.84rem; font-weight:600; text-decoration:none; }
+.tips-row { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; }
+.tip-box { background:var(--surface2); border:1px solid var(--border); border-radius:var(--radius-sm); padding:22px; transition:all 0.2s; }
+.tip-box:hover { border-color:var(--border2); transform:translateY(-2px); }
+.tip-n { font-family:'Playfair Display',serif; font-size:2rem; color:rgba(0,194,168,0.15); font-weight:800; margin-bottom:10px; line-height:1; }
+.tip-t { font-weight:700; font-size:0.88rem; color:var(--text); margin-bottom:6px; }
+.tip-d { font-size:0.79rem; color:var(--text3); line-height:1.65; }
+
+/* ── FOOTER ── */
+footer { background:var(--surface); border-top:1px solid var(--border); padding:52px 5% 28px; }
+.foot-inner { max-width:1300px; margin:0 auto; }
+.foot-grid { display:grid; grid-template-columns:2.2fr 1fr 1fr 1fr; gap:40px; margin-bottom:40px; }
+.foot-logo { font-family:'Playfair Display',serif; font-size:1.4rem; color:var(--text); text-decoration:none; display:flex; align-items:center; gap:8px; font-weight:800; margin-bottom:14px; }
+.foot-desc { font-size:0.8rem; color:var(--text3); line-height:1.75; max-width:260px; }
+.foot-col h4 { color:var(--text); font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:1.5px; margin-bottom:14px; }
+.foot-col a { display:block; color:var(--text3); text-decoration:none; font-size:0.8rem; margin-bottom:8px; transition:color 0.15s; }
+.foot-col a:hover { color:var(--teal); }
+.foot-bottom { border-top:1px solid var(--border); padding-top:22px; font-size:0.73rem; line-height:1.8; color:var(--text3); }
+.foot-bottom strong { color:var(--text2); }
+
+/* ── LOADER / EMPTY ── */
+.loader-wrap { text-align:center; padding:60px 20px; color:var(--text3); }
+.spinner { width:32px; height:32px; border:2px solid var(--border); border-top-color:var(--teal); border-radius:50%; animation:spin 0.7s linear infinite; margin:0 auto 14px; }
+@keyframes spin { to { transform:rotate(360deg); } }
+.empty { text-align:center; padding:60px 20px; }
+.empty h3 { font-family:'Playfair Display',serif; font-size:1.4rem; color:var(--text); margin-bottom:6px; }
+.empty p { color:var(--text3); font-size:0.87rem; }
+
+/* ── CARD ENTRANCE ANIMATION ── */
+@keyframes cardIn {
+  from { opacity:0; transform:translateY(16px); }
+  to { opacity:1; transform:translateY(0); }
+}
+.cc-card { animation:cardIn 0.4s ease both; }
+.cc-card:nth-child(1){animation-delay:0.05s;}
+.cc-card:nth-child(2){animation-delay:0.1s;}
+.cc-card:nth-child(3){animation-delay:0.15s;}
+.cc-card:nth-child(4){animation-delay:0.2s;}
+.cc-card:nth-child(5){animation-delay:0.25s;}
+.cc-card:nth-child(6){animation-delay:0.3s;}
+
+/* ── RESPONSIVE ── */
+@media(max-width:1100px){.two-col{grid-template-columns:1fr;}.hero-grid{grid-template-columns:1fr;}.cards-visual{display:none;}.tips-row{grid-template-columns:1fr 1fr;}}
+@media(max-width:800px){.cc-card{grid-template-columns:1fr;}.cc-img{min-height:100px;}.cc-cta{border-left:none;border-top:1px solid var(--border);flex-direction:row;flex-wrap:wrap;padding:14px 18px;}.cat-grid{grid-template-columns:1fr 1fr;}.foot-grid{grid-template-columns:1fr 1fr;}.feat-banner{flex-direction:column;}}
+@media(max-width:600px){.cat-grid{grid-template-columns:1fr;}.tips-row{grid-template-columns:1fr;}.hero-stats{gap:20px;}}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <span>All offers updated weekly &mdash; verified by CardNest</span>
+  <span class="topbar-badge">Live</span>
+</div>
+
+<header>
+  <a class="logo" href="index.html">
+    <div class="logo-mark">CN</div>
+    <span class="logo-text">Card<span>Nest</span></span>
+  </a>
+  <nav>
+    <a href="index.html" class="active">All Cards</a>
+    <a href="cashback.html">Cash Back</a>
+    <a href="travel.html">Travel</a>
+    <a href="build-credit.html">Build Credit</a>
+    <a href="business.html">Business</a>
+    <a href="no-annual-fee.html">No Annual Fee</a>
+    <a href="tips.html">Tips</a>
+    <a href="index.html" class="nav-cta">Find My Card</a>
+  </nav>
+</header>
+
+<div class="filter-bar">
+  <a href="index.html" class="fb-link active">All Cards</a>
+  <a href="cashback.html" class="fb-link">Cash Back</a>
+  <a href="travel.html" class="fb-link">Travel Rewards</a>
+  <a href="build-credit.html" class="fb-link">Build Credit</a>
+  <a href="no-annual-fee.html" class="fb-link">No Annual Fee</a>
+  <a href="business.html" class="fb-link">Business</a>
+  <a href="0-apr.html" class="fb-link">0% APR</a>
+  <a href="secured.html" class="fb-link">Secured</a>
+  <a href="student.html" class="fb-link">Student</a>
+</div>
+
+<!-- ── HERO ── -->
+<section class="hero">
+  <div class="hero-orb orb1"></div>
+  <div class="hero-orb orb2"></div>
+  <div class="hero-orb orb3"></div>
+  <div class="hero-grid">
+    <div>
+      <div class="hero-eyebrow"><span class="eyebrow-dot"></span>200+ Cards Compared Weekly</div>
+      <h1>Find the Card<br>Built for <em>Your Life</em></h1>
+      <p class="hero-sub">Real rewards, real rates, zero confusion. Compare every top credit card side by side and find your perfect match in seconds.</p>
+      <div class="hero-live-counter">
+        <div class="live-dot"></div>
+        <span>Live:</span>
+        <span class="counter-num" id="liveCounter">247</span>
+        <span>cards available right now</span>
+      </div>
+      <div class="hero-search">
+        <input type="text" id="searchInput" placeholder="Search cards, rewards, or banks..." oninput="cnRender()">
+        <button onclick="cnRender()">Search</button>
+      </div>
+      <div class="hero-stats">
+        <div class="hstat"><div class="hstat-num">200+</div><div class="hstat-lbl">Cards Listed</div></div>
+        <div class="hstat"><div class="hstat-num">$0</div><div class="hstat-lbl">Cost to Compare</div></div>
+        <div class="hstat"><div class="hstat-num">Weekly</div><div class="hstat-lbl">Updated</div></div>
+      </div>
+    </div>
+    <div class="cards-visual">
+      <div class="float-card">
+        <div><div class="fc-chip"></div></div>
+        <div class="fc-glow"></div>
+        <div class="fc-bottom">
+          <div><div class="fc-num">.... .... .... 4821</div><div class="fc-name">Travel Rewards</div></div>
+          <div class="fc-brand">CardNest</div>
+        </div>
+      </div>
+      <div class="float-card">
+        <div><div class="fc-chip"></div></div>
+        <div class="fc-bottom">
+          <div><div class="fc-num">.... .... .... 7734</div><div class="fc-name">Cash Back Elite</div></div>
+          <div class="fc-brand">CardNest</div>
+        </div>
+      </div>
+      <div class="float-card">
+        <div><div class="fc-chip"></div></div>
+        <div class="fc-bottom">
+          <div><div class="fc-num">.... .... .... 2209</div><div class="fc-name">Premium Select</div></div>
+          <div class="fc-brand">CardNest</div>
+        </div>
+      </div>
+      <div class="float-tag">75,000 Miles Welcome Bonus</div>
+      <div class="float-tag">6% Cash Back on Groceries</div>
+      <div class="float-tag">0% APR for 21 Months</div>
+    </div>
+  </div>
+</section>
+
+<!-- ── MAIN CONTENT ── -->
+<div class="page-wrap">
+
+  <!-- Category Grid -->
+  <div class="sec-head">
+    <div class="sec-eyebrow">Browse</div>
+    <div class="sec-title">Find Cards by Category</div>
+    <div class="sec-sub">Pick what matters most to you</div>
+  </div>
+  <div class="cat-grid">
+    <a class="cat-card" href="cashback.html" style="--cat-color:#10b981;">
+      <div class="cat-icon-wrap"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg></div>
+      <div class="cat-title">Cash Back</div><div class="cat-desc">Earn real money back on groceries, gas, dining, and more.</div>
+      <span class="cat-arrow">View cards &rarr;</span>
+    </a>
+    <a class="cat-card" href="travel.html" style="--cat-color:#3b82f6;">
+      <div class="cat-icon-wrap"><svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg></div>
+      <div class="cat-title">Travel Rewards</div><div class="cat-desc">Points, miles, airport lounges, and free hotel nights.</div>
+      <span class="cat-arrow">View cards &rarr;</span>
+    </a>
+    <a class="cat-card" href="build-credit.html" style="--cat-color:#f59e0b;">
+      <div class="cat-icon-wrap"><svg viewBox="0 0 24 24"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg></div>
+      <div class="cat-title">Build Credit</div><div class="cat-desc">New to credit or rebuilding? These cards are designed for you.</div>
+      <span class="cat-arrow">View cards &rarr;</span>
+    </a>
+    <a class="cat-card" href="no-annual-fee.html" style="--cat-color:#8b5cf6;">
+      <div class="cat-icon-wrap"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg></div>
+      <div class="cat-title">No Annual Fee</div><div class="cat-desc">Great rewards with zero yearly cost.</div>
+      <span class="cat-arrow">View cards &rarr;</span>
+    </a>
+    <a class="cat-card" href="business.html" style="--cat-color:#06b6d4;">
+      <div class="cat-icon-wrap"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v2"/></svg></div>
+      <div class="cat-title">Business Cards</div><div class="cat-desc">Expense tracking, high limits, rewards for business owners.</div>
+      <span class="cat-arrow">View cards &rarr;</span>
+    </a>
+    <a class="cat-card" href="0-apr.html" style="--cat-color:#ec4899;">
+      <div class="cat-icon-wrap"><svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg></div>
+      <div class="cat-title">0% APR Cards</div><div class="cat-desc">Pay no interest for 12&ndash;21 months on purchases.</div>
+      <span class="cat-arrow">View cards &rarr;</span>
+    </a>
+  </div>
+
+  <!-- All Cards Section -->
+  <div class="sec-head">
+    <div class="sec-eyebrow">Compare</div>
+    <div class="sec-title">All Credit Cards</div>
+    <div class="sec-sub">Partner offer cards shown first &mdash; updated weekly</div>
+  </div>
+
+  <div class="two-col">
+    <div>
+      <div class="feat-banner">
+        <div>
+          <div class="fb-eye">Limited Time Offer</div>
+          <div class="fb-title">Earn 75,000 bonus miles &mdash; highest offer this year</div>
+          <div class="fb-sub">Only through select partner links. May expire soon.</div>
+        </div>
+        <a href="#" class="fb-btn">View Offer</a>
+      </div>
+
+      <div class="results-bar">
+        <div class="results-count" id="resultsCount">Loading cards...</div>
+        <select class="sort-sel" id="sortSel" onchange="cnRender()">
+          <option value="default">Sort: Featured First</option>
+          <option value="score">Highest Score</option>
+          <option value="nofee">No Annual Fee First</option>
+        </select>
+      </div>
+      <div class="cards-list" id="cardsGrid">
+        <div class="loader-wrap"><div class="spinner"></div><p>Loading cards from your sheet...</p></div>
+      </div>
+    </div>
+
+    <div class="sidebar">
+      <div class="widget">
+        <div class="widget-title">This Month's Top Picks</div>
+        <div id="topPicks"><div style="font-size:0.8rem;color:var(--text3);">Loading...</div></div>
+      </div>
+      <div class="widget">
+        <div class="widget-title">Filter Cards</div>
+        <div class="f-lbl">Annual Fee</div>
+        <label class="f-opt"><input type="checkbox" id="f-nofee" onchange="cnRender()"> No Annual Fee Only</label>
+        <div class="f-lbl">Credit Level</div>
+        <label class="f-opt"><input type="checkbox" id="f-excellent" onchange="cnRender()"> Excellent Credit</label>
+        <label class="f-opt"><input type="checkbox" id="f-good" onchange="cnRender()"> Good Credit</label>
+        <label class="f-opt"><input type="checkbox" id="f-fair" onchange="cnRender()"> Fair Credit</label>
+        <label class="f-opt"><input type="checkbox" id="f-any" onchange="cnRender()"> Any / Building</label>
+        <div class="f-lbl">Show</div>
+        <label class="f-opt"><input type="checkbox" id="f-partner" onchange="cnRender()"> Partner Offers Only</label>
+      </div>
+      <div class="widget disc-widget">
+        <div class="widget-title" style="font-size:0.82rem;border-color:rgba(245,158,11,0.15);">Advertiser Disclosure</div>
+        <p class="disc-text">CardNest may receive compensation when you apply through our partner links. We include cards with and without affiliate relationships. <a href="#">Learn more</a></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Tips Strip -->
+<section class="tips-strip">
+  <div class="tips-inner">
+    <div class="tips-head">
+      <h2>Credit Tips That Actually Help</h2>
+      <a href="tips.html">All Tips &rarr;</a>
+    </div>
+    <div class="tips-row">
+      <div class="tip-box"><div class="tip-n">01</div><div class="tip-t">Starting From Zero</div><div class="tip-d">A secured card is your best first step. Deposit $200&ndash;$500, use it responsibly, and build your score in 6 months.</div></div>
+      <div class="tip-box"><div class="tip-n">02</div><div class="tip-t">Keep Utilization Under 30%</div><div class="tip-d">If your limit is $1,000 keep your balance under $300. Under 10% is ideal for the highest scores.</div></div>
+      <div class="tip-box"><div class="tip-n">03</div><div class="tip-t">Never Miss a Payment</div><div class="tip-d">Set up autopay. One missed payment can drop your score 50&ndash;100 points and stays on your report for 7 years.</div></div>
+      <div class="tip-box"><div class="tip-n">04</div><div class="tip-t">Match Card to Your Spending</div><div class="tip-d">The best card pays you the most for what you already buy &mdash; groceries, gas, travel, or dining.</div></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="foot-inner">
+    <div class="foot-grid">
+      <div>
+        <a class="foot-logo" href="index.html"><div class="logo-mark" style="width:28px;height:28px;font-size:0.7rem;">CN</div>&nbsp;CardNest</a>
+        <p class="foot-desc">CardNest is your trusted guide to finding the right credit card. Honest comparisons, real offers, and expert credit tips &mdash; all in one place.</p>
+      </div>
+      <div class="foot-col"><h4>Cards</h4>
+        <a href="cashback.html">Cash Back</a><a href="travel.html">Travel Rewards</a>
+        <a href="build-credit.html">Build Credit</a><a href="no-annual-fee.html">No Annual Fee</a>
+        <a href="business.html">Business</a><a href="0-apr.html">0% APR</a>
+        <a href="secured.html">Secured</a><a href="student.html">Student</a>
+      </div>
+      <div class="foot-col"><h4>Learn</h4>
+        <a href="tips.html">Credit Tips</a><a href="tips.html">Score Guide</a>
+        <a href="tips.html">How Cards Work</a><a href="tips.html">Glossary</a>
+      </div>
+      <div class="foot-col"><h4>Company</h4>
+        <a href="#">About CardNest</a><a href="#">Contact</a>
+        <a href="#">Disclosure</a><a href="#">Privacy Policy</a>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <strong>Advertiser Disclosure:</strong> CardNest may receive compensation when you click on links to credit card products from our partners. This does not affect our ratings or rankings. Offers subject to change &mdash; always verify terms on the issuer's website before applying.<br><br>
+      &copy; 2025 CardNest. All rights reserved. CardNest is an independent comparison service, not a bank or credit card issuer.
+    </div>
+  </div>
+</footer>
+
+<script>
+// ═══════════════════════════════════════════════════════════
+// CARDNEST v4 ENGINE
+// Sheet: your Google Sheet published CSV
+// Proxy: hides raw URL, bypasses browser security
+// Falls back to sample data if sheet unreachable
+// ═══════════════════════════════════════════════════════════
+var SHEET = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTCOKTM1obKAKjl_zsYhw1885MoWIICXkGIcpvspCSsB_Y5rQteehRky4qNzaZcJop_B6jzrDhcn5qA/pub?gid=0&single=true&output=csv';
+var PROXY = 'https://api.allorigins.win/raw?url=';
+var PAGE_CAT = 'all';
+var ALL = [];
+
+var SAMPLE = [
+  {name:'Chase Sapphire Preferred',issuer:'Chase',cat:['travel'],bonus:'60,000 points after $4,000 spend in first 3 months',fee:'$95',apr:'21.49-28.49%',credit:'Good-Excellent',tags:['Travel','Points','Dining'],link:'',score:'A',img:'',creditLevel:'excellent',featured:true},
+  {name:'Citi Double Cash Card',issuer:'Citi',cat:['cash-back','no-annual-fee'],bonus:'Unlimited 2% cash back on every purchase',fee:'$0',apr:'19.24-29.24%',credit:'Good-Excellent',tags:['Cash Back','No Annual Fee'],link:'',score:'A',img:'',creditLevel:'good',featured:true},
+  {name:'Discover it Secured',issuer:'Discover',cat:['build-credit','secured','no-annual-fee'],bonus:'Cashback Match - all cash back doubled in year one',fee:'$0',apr:'28.24%',credit:'Building / No History',tags:['Secured','Build Credit'],link:'',score:'B',img:'',creditLevel:'any',featured:false},
+  {name:'Capital One Venture Rewards',issuer:'Capital One',cat:['travel'],bonus:'75,000 miles after $4,000 spend in first 3 months',fee:'$95',apr:'19.99-29.99%',credit:'Good-Excellent',tags:['Travel','Miles'],link:'',score:'A',img:'',creditLevel:'excellent',featured:true},
+  {name:'Wells Fargo Reflect Card',issuer:'Wells Fargo',cat:['0-apr','no-annual-fee'],bonus:'0% intro APR for 21 months on purchases and balance transfers',fee:'$0',apr:'0% intro then 18.24-29.99%',credit:'Good-Excellent',tags:['0% APR','Balance Transfer'],link:'',score:'B',img:'',creditLevel:'good',featured:false},
+  {name:'Ink Business Cash',issuer:'Chase',cat:['business','no-annual-fee'],bonus:'Up to $750 cash back in first 6 months',fee:'$0',apr:'18.49-24.49%',credit:'Good-Excellent',tags:['Business','Cash Back'],link:'',score:'A',img:'',creditLevel:'good',featured:false},
+  {name:'Petal 2 Visa Credit Card',issuer:'Petal',cat:['build-credit','no-annual-fee'],bonus:'1.5% cash back after 12 on-time monthly payments',fee:'$0',apr:'18.24-32.24%',credit:'Fair / No History',tags:['Build Credit','No Annual Fee'],link:'',score:'B',img:'',creditLevel:'fair',featured:false},
+  {name:'Amex Blue Cash Preferred',issuer:'American Express',cat:['cash-back'],bonus:'$250 statement credit after $3,000 spend in 6 months',fee:'$95',apr:'19.24-29.99%',credit:'Good-Excellent',tags:['Cash Back','Groceries','Streaming'],link:'',score:'B',img:'',creditLevel:'good',featured:false}
+];
+
+// ── INIT ──────────────────────────────────────────────────
+window.addEventListener('DOMContentLoaded', function() {
+  // Show sample immediately so page never looks broken
+  ALL = SAMPLE;
+  renderTopPicks();
+  cnRender();
+  // Then try to load real sheet data
+  loadSheet();
+  // Animate live counter
+  animateCounter();
+});
+
+function loadSheet() {
+  fetch(PROXY + encodeURIComponent(SHEET))
+    .then(function(r) { if(!r.ok) throw new Error('fail'); return r.text(); })
+    .then(function(txt) {
+      var rows = txt.split('\n').slice(1).filter(function(r){return r.trim();});
+      var cards = rows.map(function(row) {
+        var c = parseRow(row);
+        return {
+          name:c[0]||'', issuer:c[1]||'',
+          cat:(c[2]||'').split(',').map(function(s){return s.trim().toLowerCase();}).filter(Boolean),
+          bonus:c[3]||'', fee:c[4]||'', apr:c[5]||'', credit:c[6]||'',
+          tags:(c[7]||'').split(',').map(function(s){return s.trim();}).filter(Boolean),
+          link:(c[8]||'').trim(), featured:(c[9]||'').toLowerCase()==='yes',
+          score:(c[10]||'B').trim().toUpperCase(), img:(c[11]||'').trim(),
+          creditLevel:(c[12]||'good').trim().toLowerCase()
+        };
+      }).filter(function(c){return c.name;});
+      if (cards.length) {
+        ALL = cards;
+        renderTopPicks();
+        cnRender();
+      }
+    })
+    .catch(function() {
+      // Sample data already showing, silently keep it
+    });
+}
+
+function parseRow(row) {
+  var r=[],cur='',q=false;
+  for(var i=0;i<row.length;i++){
+    if(row[i]==='"'){q=!q;}
+    else if(row[i]===','&&!q){r.push(cur.trim());cur='';}
+    else{cur+=row[i];}
+  }
+  r.push(cur.trim()); return r;
+}
+
+// ── RENDER ────────────────────────────────────────────────
+function cnRender() {
+  var grid = document.getElementById('cardsGrid');
+  var countEl = document.getElementById('resultsCount');
+  if(!grid) return;
+
+  var q = (document.getElementById('searchInput')?document.getElementById('searchInput').value:'').toLowerCase();
+  var sort = document.getElementById('sortSel')?document.getElementById('sortSel').value:'default';
+  var noFee = document.getElementById('f-nofee')&&document.getElementById('f-nofee').checked;
+  var pOnly = document.getElementById('f-partner')&&document.getElementById('f-partner').checked;
+  var levels = ['excellent','good','fair','any'].filter(function(l){var e=document.getElementById('f-'+l);return e&&e.checked;});
+
+  var cards = ALL.filter(function(c) {
+    if(PAGE_CAT!=='all' && c.cat.indexOf(PAGE_CAT)===-1) return false;
+    if(q && c.name.toLowerCase().indexOf(q)===-1 && c.issuer.toLowerCase().indexOf(q)===-1 && c.bonus.toLowerCase().indexOf(q)===-1 && !c.tags.some(function(t){return t.toLowerCase().indexOf(q)!==-1;})) return false;
+    if(noFee && c.fee!=='$0') return false;
+    if(pOnly && !c.link) return false;
+    if(levels.length && levels.indexOf(c.creditLevel)===-1) return false;
+    return true;
+  });
+
+  if(sort==='default') cards.sort(function(a,b){return ((b.link?2:0)+(b.featured?1:0))-((a.link?2:0)+(a.featured?1:0));});
+  else if(sort==='score'){var sv=function(s){return s==='A'?0:s==='B'?1:2;};cards.sort(function(a,b){return sv(a.score)-sv(b.score);});}
+  else if(sort==='nofee') cards.sort(function(a,b){return(a.fee==='$0'?0:1)-(b.fee==='$0'?0:1);});
+
+  if(countEl) countEl.innerHTML='Showing <strong>'+cards.length+'</strong> card'+(cards.length!==1?'s':'');
+
+  if(!cards.length){
+    grid.innerHTML='<div class="empty"><h3>No Cards Found</h3><p>Try adjusting your search or filters.</p></div>';
+    return;
+  }
+
+  grid.innerHTML = cards.map(cardHTML).join('');
+}
+
+function cardHTML(c) {
+  var isP = !!(c.link && c.link.trim());
+  var scCls = ['A','B','C'].indexOf(c.score)!==-1 ? c.score : 'B';
+  var crCls = c.creditLevel==='excellent'?'cr-excellent':c.creditLevel==='good'?'cr-good':c.creditLevel==='fair'?'cr-fair':'cr-any';
+  var imgH = c.img
+    ? '<img src="'+c.img+'" alt="'+c.name+'" onerror="this.parentNode.innerHTML=\'<div class=cc-img-ph><div class=ph-chip></div><div class=ph-dots>.... .... ....</div><div class=ph-name>'+c.issuer+'</div></div>\'">'
+    : '<div class="cc-img-ph"><div class="ph-chip"></div><div class="ph-dots">.... .... ....</div><div class="ph-name">'+c.issuer+'</div></div>';
+  var tags = c.tags.map(function(t){return '<span class="cc-tag">'+t+'</span>';}).join('');
+
+  // Score ring SVG
+  var offs = {A:0,B:20,C:40};
+  var offset = offs[scCls]||20;
+  var scoreRing = '<div class="score-ring"><svg viewBox="0 0 44 44"><circle class="score-bg" cx="22" cy="22" r="18"/><circle class="score-fill-'+scCls+'" cx="22" cy="22" r="18" stroke-dashoffset="'+offset+'"/></svg><div class="score-letter score-'+scCls+'">'+scCls+'</div></div>';
+
+  var h = '<div class="cc-card'+(isP?' is-partner':'')+'">';
+  if(isP) h+='<div class="partner-ribbon">CardNest Pick</div>';
+  h+='<div class="cc-img"><span class="cc-badge '+(isP?'badge-p':'badge-l')+'">'+(isP?'Partner Offer':'Listing')+'</span>'+imgH+'</div>';
+  h+='<div class="cc-info">';
+  h+='<div class="cc-top-row"><div><div class="cc-name">'+c.name+'</div><div class="cc-issuer">'+c.issuer+'</div></div>';
+  h+='<div class="score-wrap">'+scoreRing+'<div class="score-lbl">Score</div></div></div>';
+  h+='<div class="cc-bonus"><div class="cc-bonus-lbl">Welcome Bonus</div><div class="cc-bonus-val">'+c.bonus+'</div></div>';
+  h+='<div class="cc-metrics"><div class="cc-metric"><div class="cc-metric-lbl">Annual Fee</div><div class="cc-metric-val'+(c.fee==='$0'?' val-g':'')+'">'+c.fee+'</div></div>';
+  h+='<div class="cc-metric"><div class="cc-metric-lbl">APR</div><div class="cc-metric-val">'+c.apr+'</div></div>';
+  h+='<div class="cc-metric"><div class="cc-metric-lbl">Credit Needed</div><div class="cc-metric-val"><span class="cr-pill '+crCls+'">'+c.credit+'</span></div></div></div>';
+  h+='<div class="cc-tags">'+tags+'</div></div>';
+  h+='<div class="cc-cta">'+(isP?'<div class="cta-rec">CardNest Recommends</div>':'');
+  h+='<a href="'+(c.link||'#')+'" '+(c.link?'target="_blank" rel="noopener"':'')+' class="apply-btn '+(isP?'btn-p':'btn-l')+'">'+(isP?'Apply Now &rarr;':'View Card')+'</a>';
+  h+='<div class="cta-note">'+(isP?'CardNest may earn a commission<br>':'')+'Rates &amp; terms on issuer\'s site</div>';
+  h+='<span class="cr-pill '+crCls+'" style="font-size:0.65rem;">'+c.creditLevel.charAt(0).toUpperCase()+c.creditLevel.slice(1)+' Credit</span></div></div>';
+  return h;
+}
+
+function renderTopPicks() {
+  var el = document.getElementById('topPicks');
+  if(!el) return;
+  var top = ALL.filter(function(c){return c.featured;}).slice(0,5);
+  el.innerHTML = top.length
+    ? top.map(function(c,i){return '<div class="pick-row"><div class="pick-n">'+(i+1)+'</div><div><div class="pick-name">'+c.name+'</div><div class="pick-sub">'+c.issuer+(c.tags[0]?' &middot; '+c.tags[0]:'')+'</div></div></div>';}).join('')
+    : '<p style="font-size:0.79rem;color:var(--text3);">Add cards with Featured=yes in your sheet to see them here.</p>';
+}
+
+// ── LIVE COUNTER ANIMATION ─────────────────────────────────
+function animateCounter() {
+  var el = document.getElementById('liveCounter');
+  if(!el) return;
+  var base = 247;
+  setInterval(function(){
+    var delta = Math.floor(Math.random()*3) - 1;
+    base = Math.max(240, Math.min(260, base+delta));
+    el.textContent = base;
+  }, 3000);
+}
+</script>
+</body>
+</html>
